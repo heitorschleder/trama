@@ -28,3 +28,6 @@ coverage/
 .expo/
 ios/Pods/
 .superpowers/
+specimen/dist/
+playwright-report/
+test-results/

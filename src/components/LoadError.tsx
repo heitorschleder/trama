@@ -19,7 +19,7 @@ export function LoadError({
   return (
     <section className="tr-stack" aria-labelledby={titleId}>
       <h1 id={titleId}>{title}</h1>
-      <p className="tr-muted">{children}</p>
+      <div className="tr-muted">{children}</div>
       <div>
         <button type="button" onClick={retry} className="tr-button tr-button--secondary">
           Try again

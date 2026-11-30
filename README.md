@@ -16,7 +16,7 @@ carried copies of the same components; Trama is that code in one package, with o
 | --- | --- |
 | `Button`, `buttonClass` | Buttons in four variants (`primary`, `secondary`, `danger`, `dangerSolid`); `type` defaults to `"button"`. `buttonClass()` gives a link the same look. |
 | `SubmitButton` | Disabled and relabelled while its form's action runs, so one click sends one request. |
-| `Field`, `Input`, `Textarea`, `Select` | A labelled control with hint and error; `Field` hands the control its `id`, `aria-describedby` and `aria-invalid`. |
+| `Field`, `Input`, `Textarea`, `Select` | A labelled control with hint and error; `Field` hands the control its `id`, `aria-describedby` and `aria-invalid`. The error is not a live region: show a `Notice` (or move focus) when a submit fails. |
 | `Table` | Data table that scrolls sideways on narrow screens; with `label` it is a focusable region. Use `className="tr-num"` on numeric cells. |
 | `Pager` | Previous/next links for cursor pagination. |
 | `PageHeader` | Back link, `h1`, badge, description and page actions. |
@@ -49,13 +49,19 @@ import "@heitorschleder/trama/themes/balaio.css";
 
 ```tsx
 import Link from "next/link";
-import { Field, Input, PageHeader, StatusBadge, SubmitButton } from "@heitorschleder/trama";
+import { useActionState } from "react";
+import { Field, Input, Notice, PageHeader, StatusBadge, SubmitButton } from "@heitorschleder/trama";
 
 <PageHeader title="pay_123" back={{ href: "/payments", label: "Payments" }} linkAs={Link} badge={<StatusBadge label="Captured" tone="success" />} />
 
-<form action={refund}>
-  <Field id="amount" label="Amount" hint="Up to R$ 120,00" error={state.errors.amount}>
-    {(control) => <Input {...control} name="amount" inputMode="decimal" />}
+// React resets a form after its action runs, so the action returns what was submitted
+// and the fields get it back as defaultValue; a failed submit keeps what the person typed.
+const [state, action] = useActionState(refund, { values: { amount: "" } });
+
+<form action={action}>
+  {state.error && <Notice tone="error">The refund was not sent. Check the amount below.</Notice>}
+  <Field id="amount" label="Amount" hint="Up to R$ 120,00" error={state.error}>
+    {(control) => <Input {...control} name="amount" inputMode="decimal" defaultValue={state.values.amount} />}
   </Field>
   <SubmitButton pendingLabel="Refunding…">Refund</SubmitButton>
 </form>
@@ -86,7 +92,8 @@ npm run lint && npm run typecheck
 npm run build         # tsc → dist/, plus the stylesheets
 npm run pack:smoke    # installs the tarball into a throwaway app, type-checks and renders it
 npm run specimen      # every component on one page, both themes: http://localhost:8431
-npm run e2e           # Playwright on the specimen: theme switch, keyboard focus, form states, screenshots
+npm run e2e           # Playwright on the specimen: theme switch, keyboard focus, form states
+SCREENSHOTS=1 npm run e2e   # also refreshes docs/screenshots/
 ```
 
 To publish later: remove `"private": true` from `package.json`, then `npm publish --access public`

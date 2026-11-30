@@ -30,6 +30,7 @@ const PAIRS: [string, string, number][] = [
   ["--color-focus", "--color-surface", 3],
   ["--color-focus", "--color-bg", 3],
   ["--color-border-strong", "--color-surface", 3],
+  ["--color-border-strong", "--color-bg", 3],
 ];
 
 describe.each(Object.entries(THEMES))("%s theme contrast", (_name, files) => {

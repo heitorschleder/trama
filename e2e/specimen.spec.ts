@@ -46,13 +46,26 @@ test("form shows the field error, then the pending label, then the result", asyn
   const amount = page.getByRole("textbox", { name: "Refund amount" });
   await page.getByRole("button", { name: "Refund", exact: true }).click();
   await expect(amount).toHaveAttribute("aria-invalid", "true");
-  await expect(page.getByText("Enter an amount.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "The refund was not sent" })).toBeVisible();
+  await expect(amount).toHaveAccessibleDescription(/Enter an amount\./);
+
+  await amount.fill("12,345");
+  await page.getByRole("button", { name: "Refund", exact: true }).click();
+  await expect(amount).toHaveAccessibleDescription(/Enter an amount such as/);
+  await expect(amount, "a failed submit keeps what the person typed").toHaveValue("12,345");
+
+  await amount.fill("500,00");
+  await page.getByRole("button", { name: "Refund", exact: true }).click();
+  await expect(amount).toHaveAccessibleDescription(/only R\$ 120,00 is left/);
+  await expect(amount).toHaveValue("500,00");
 
   await amount.fill("20,00");
   await page.getByRole("button", { name: "Refund", exact: true }).click();
   await expect(page.getByRole("button", { name: "Refunding…" })).toBeDisabled();
   await expect(page.getByRole("status").filter({ hasText: "Nothing was sent" })).toBeVisible();
   await expect(amount).not.toHaveAttribute("aria-invalid");
+  await expect(page.getByRole("alert").filter({ hasText: "The refund was not sent" })).toHaveCount(0);
+  await expect(amount).toHaveValue("");
 });
 
 for (const theme of ["vintem", "balaio"]) {
@@ -63,7 +76,8 @@ for (const theme of ["vintem", "balaio"]) {
       await expect(page.getByRole("heading", { level: 1, name: "Payments" })).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, "page scrolls sideways").toBeLessThanOrEqual(0);
-      await page.screenshot({ path: `docs/screenshots/${theme}-${width}.png`, fullPage: true });
+      // Screenshots for the README are refreshed on request only, so a plain run leaves the tree clean.
+      if (process.env.SCREENSHOTS) await page.screenshot({ path: `docs/screenshots/${theme}-${width}.png`, fullPage: true });
     });
   }
 }

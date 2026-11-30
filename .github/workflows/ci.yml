@@ -18,8 +18,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      # Build first: test/exports.test.ts checks the built files ("use client" kept, CSS order) when dist/ exists.
       - run: npm run build
+      - run: npm test
       - run: npm run pack:smoke
   specimen:
     runs-on: ubuntu-latest

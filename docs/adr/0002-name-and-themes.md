@@ -23,7 +23,7 @@ cool greys and a teal accent, Balaio warm greys and an ochre accent.
 
 ## Consequences
 
-- `--color-border-strong` became darker than in the apps (Vintém `#b8bfbf` → `#8a9393`, Balaio
+- `--color-border-strong` became darker than in the apps (Vintém `#b8bfbf` → `#858e8e`, Balaio
   `#bdb7ae` → `#948c81`). The old values were about 1.9:1 against white, below the 3:1 WCAG 1.4.11
   asks for the border that outlines an input. Inputs and secondary buttons now read more clearly;
   dashed empty-state borders look slightly heavier.

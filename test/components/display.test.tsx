@@ -133,6 +133,17 @@ describe("LoadError", () => {
     expect(retry).toHaveBeenCalledOnce();
   });
 
+  it("accepts block content without nesting paragraphs (invalid HTML, a hydration error in Next.js)", () => {
+    const { container } = render(
+      <LoadError retry={() => undefined}>
+        <p>The payments service did not answer.</p>
+        <p>Check that its container is up.</p>
+      </LoadError>,
+    );
+    expect(container.querySelector("p p")).toBeNull();
+    expect(screen.getByText("Check that its container is up.")).toBeVisible();
+  });
+
   it("accepts a specific title", () => {
     render(
       <LoadError title="Orders are unavailable" retry={() => undefined}>

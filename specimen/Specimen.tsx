@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
   Button,
   CopyButton,
@@ -17,6 +17,7 @@ import {
   SubmitButton,
   Table,
   Textarea,
+  formatMinor,
   parseAmount,
   type Tone,
 } from "../src";
@@ -51,29 +52,48 @@ function useTheme(): [ThemeName, (theme: ThemeName) => void] {
   return [theme, setTheme];
 }
 
-type RefundState = { error?: string; done?: string };
+const REFUNDABLE_MINOR = 12000;
 
-/** The form's action only validates and waits; this page has no backend and says so in the notice. */
-function RefundForm() {
-  const [state, setState] = useState<RefundState>({});
-  async function refund(data: FormData) {
-    const amount = parseAmount(String(data.get("amount") ?? ""));
-    if (!amount.ok) {
-      setState({ error: amount.error });
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    setState({ done: `Specimen only: a refund of R$ ${String(data.get("amount"))} would be sent now. Nothing was sent.` });
+type RefundState = {
+  error?: string;
+  done?: string;
+  /** What was submitted, given back as defaultValue: React resets a form after its action runs. */
+  values: { amount: string; reason: string; note: string };
+};
+
+const EMPTY: RefundState = { values: { amount: "", reason: "requested_by_customer", note: "" } };
+
+/** Validates like the real refund form (format, then what is left); this page has no backend and says so. */
+async function refund(_previous: RefundState, data: FormData): Promise<RefundState> {
+  const values = {
+    amount: String(data.get("amount") ?? ""),
+    reason: String(data.get("reason") ?? ""),
+    note: String(data.get("note") ?? ""),
+  };
+  const amount = parseAmount(values.amount);
+  if (!amount.ok) return { error: amount.error, values };
+  if (amount.minor > REFUNDABLE_MINOR) {
+    return { error: `That is more than this payment has left: only ${formatMinor(REFUNDABLE_MINOR, "BRL")} is left.`, values };
   }
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  return {
+    done: `Specimen only: a refund of ${formatMinor(amount.minor, "BRL")} would be sent now. Nothing was sent.`,
+    values: EMPTY.values,
+  };
+}
+
+function RefundForm() {
+  const [state, action] = useActionState(refund, EMPTY);
   return (
-    <form action={refund} className="sp-form" noValidate>
+    <form action={action} className="sp-form" noValidate>
       {state.done && <Notice tone="success">{state.done}</Notice>}
-      <Field id="amount" label="Refund amount" hint="Up to R$ 120,00 left on this payment." error={state.error}>
-        {(control) => <Input {...control} name="amount" inputMode="decimal" autoComplete="off" />}
+      {state.error && <Notice tone="error">The refund was not sent. Check the amount below.</Notice>}
+      <Field id="amount" label="Refund amount" hint={`Up to ${formatMinor(REFUNDABLE_MINOR, "BRL")} left on this payment.`} error={state.error}>
+        {(control) => <Input {...control} name="amount" inputMode="decimal" autoComplete="off" defaultValue={state.values.amount} />}
       </Field>
       <Field id="reason" label="Reason">
         {(control) => (
-          <Select {...control} name="reason" defaultValue="requested_by_customer">
+          <Select {...control} name="reason" defaultValue={state.values.reason}>
             <option value="requested_by_customer">Requested by customer</option>
             <option value="duplicate">Duplicate charge</option>
             <option value="fraudulent">Fraudulent</option>
@@ -81,7 +101,7 @@ function RefundForm() {
         )}
       </Field>
       <Field id="note" label="Internal note" hint="Optional. Only your team sees it.">
-        {(control) => <Textarea {...control} name="note" rows={3} />}
+        {(control) => <Textarea {...control} name="note" rows={3} defaultValue={state.values.note} />}
       </Field>
       <div>
         <SubmitButton pendingLabel="Refunding…">Refund</SubmitButton>

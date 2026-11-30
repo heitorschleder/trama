@@ -1,0 +1,144 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { EmptyState } from "../../src/components/EmptyState";
+import { LoadError } from "../../src/components/LoadError";
+import { Money } from "../../src/components/Money";
+import { Notice } from "../../src/components/Notice";
+import { PageHeader } from "../../src/components/PageHeader";
+import { Pager } from "../../src/components/Pager";
+import { SandboxTag } from "../../src/components/SandboxTag";
+import { StatusBadge } from "../../src/components/StatusBadge";
+
+describe("StatusBadge", () => {
+  it.each(["success", "warning", "danger", "info", "neutral"] as const)("renders the %s tone with its label", (tone) => {
+    render(<StatusBadge label="Captured" tone={tone} />);
+    const badge = screen.getByText("Captured");
+    expect(badge).toHaveClass("tr-badge", `tr-badge--${tone}`);
+  });
+});
+
+describe("Notice", () => {
+  it("announces errors immediately", () => {
+    render(<Notice tone="error">Refund refused</Notice>);
+    expect(screen.getByRole("alert")).toHaveTextContent("Refund refused");
+  });
+
+  it.each(["success", "info"] as const)("announces %s politely", (tone) => {
+    render(<Notice tone={tone}>Saved</Notice>);
+    expect(screen.getByRole("status")).toHaveClass("tr-notice", `tr-notice--${tone}`);
+  });
+});
+
+describe("EmptyState", () => {
+  it("says what is missing and how to proceed", () => {
+    render(<EmptyState title="No payments yet">Create one with the API.</EmptyState>);
+    expect(screen.getByText("No payments yet")).toBeInTheDocument();
+    expect(screen.getByText("Create one with the API.")).toBeInTheDocument();
+  });
+});
+
+describe("SandboxTag", () => {
+  it("shows the environment and explains it to every user, not only on hover", () => {
+    render(<SandboxTag description="No real money moves" />);
+    const tag = screen.getByText("Sandbox");
+    expect(tag.closest(".tr-sandbox")).toHaveAttribute("title", "No real money moves");
+    expect(screen.getByText("No real money moves")).toHaveClass("tr-visually-hidden");
+  });
+});
+
+function FakeLink({ href, className, children }: { href: string; className?: string; children?: ReactNode }) {
+  return (
+    <a href={href} className={className} data-router="fake">
+      {children}
+    </a>
+  );
+}
+
+describe("PageHeader", () => {
+  it("renders the title as the page heading with badge and description", () => {
+    render(<PageHeader title="Payments" badge={<StatusBadge label="Live" tone="info" />} description="Newest first" />);
+    expect(screen.getByRole("heading", { level: 1, name: "Payments" })).toBeInTheDocument();
+    expect(screen.getByText("Live")).toBeInTheDocument();
+    expect(screen.getByText("Newest first")).toBeInTheDocument();
+  });
+
+  it("renders the back link with a plain anchor by default", () => {
+    render(<PageHeader title="pay_1" back={{ href: "/payments", label: "Payments" }} />);
+    expect(screen.getByRole("link", { name: "← Payments" })).toHaveAttribute("href", "/payments");
+  });
+
+  it("renders the back link with the router's link component", () => {
+    render(<PageHeader title="pay_1" back={{ href: "/payments", label: "Payments" }} linkAs={FakeLink} />);
+    expect(screen.getByRole("link", { name: "← Payments" })).toHaveAttribute("data-router", "fake");
+  });
+
+  it("renders actions passed as children", () => {
+    render(
+      <PageHeader title="API keys">
+        <button type="button">Create key</button>
+      </PageHeader>,
+    );
+    expect(screen.getByRole("button", { name: "Create key" })).toBeInTheDocument();
+  });
+});
+
+describe("Pager", () => {
+  it("renders nothing when there is no other page", () => {
+    const { container } = render(<Pager />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("renders only the side that exists", () => {
+    render(<Pager next={{ href: "/payments?startingAfter=pay_9", label: "Older payments" }} />);
+    const nav = screen.getByRole("navigation", { name: "Pages" });
+    expect(nav).toHaveTextContent("Older payments →");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("uses the given link component and label", () => {
+    render(
+      <Pager
+        label="Order pages"
+        previous={{ href: "/orders", label: "Newer orders" }}
+        next={{ href: "/orders?page=3", label: "Older orders" }}
+        linkAs={FakeLink}
+      />,
+    );
+    expect(screen.getByRole("navigation", { name: "Order pages" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "← Newer orders" })).toHaveAttribute("data-router", "fake");
+    expect(screen.getByRole("link", { name: "Older orders →" })).toHaveAttribute("href", "/orders?page=3");
+  });
+});
+
+describe("Money", () => {
+  it("formats minor units with tabular figures", () => {
+    render(<Money minor={123456} currency="BRL" />);
+    expect(screen.getByText("R$ 1.234,56")).toHaveClass("tr-num");
+  });
+});
+
+describe("LoadError", () => {
+  it("explains the failure and retries on request", async () => {
+    const retry = vi.fn();
+    render(
+      <LoadError retry={retry}>
+        Check that the <code>payments</code> container is up.
+      </LoadError>,
+    );
+    expect(screen.getByRole("heading", { name: "This page could not load" })).toBeInTheDocument();
+    expect(screen.getByText(/container is up/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(retry).toHaveBeenCalledOnce();
+  });
+
+  it("accepts a specific title", () => {
+    render(
+      <LoadError title="Orders are unavailable" retry={() => undefined}>
+        Try again in a moment.
+      </LoadError>,
+    );
+    expect(screen.getByRole("heading", { name: "Orders are unavailable" })).toBeInTheDocument();
+  });
+});

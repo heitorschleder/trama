@@ -1,0 +1,343 @@
+/* Components. Every value comes from tokens.css. */
+
+/* Buttons ---------------------------------------------------------------- */
+
+.tr-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tr-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tr-button--primary {
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.tr-button--primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  color: var(--color-text-inverse);
+}
+
+.tr-button--secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.tr-button--secondary:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.tr-button--danger {
+  background: var(--color-surface);
+  border-color: var(--color-danger-fg);
+  color: var(--color-danger-fg);
+}
+
+.tr-button--danger:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+}
+
+.tr-button--dangerSolid {
+  background: var(--color-danger-fg);
+  color: var(--color-text-inverse);
+}
+
+.tr-button--dangerSolid:hover:not(:disabled) {
+  color: var(--color-text-inverse);
+}
+
+/* Form fields ------------------------------------------------------------- */
+
+.tr-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tr-field__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.tr-field__hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.tr-field__error {
+  font-size: var(--text-xs);
+  color: var(--color-danger-fg);
+}
+
+.tr-input {
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-md);
+  min-width: 0;
+}
+
+textarea.tr-input {
+  height: auto;
+  padding: var(--space-2);
+  resize: vertical;
+}
+
+.tr-input[aria-invalid="true"] {
+  border-color: var(--color-danger-fg);
+}
+
+/* A row of controls that wraps on narrow screens: filters, inline forms. */
+.tr-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+/* Tables ----------------------------------------------------------------- */
+
+.tr-table-wrap {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  overflow-x: auto;
+}
+
+.tr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.tr-table caption {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font-weight: var(--weight-semibold);
+}
+
+.tr-table th,
+.tr-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tr-table thead th {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.tr-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.tr-table tbody tr:hover {
+  background: var(--color-surface-muted);
+}
+
+.tr-table .tr-num {
+  text-align: right;
+}
+
+.tr-table a {
+  text-decoration: none;
+}
+
+.tr-table a:hover {
+  text-decoration: underline;
+}
+
+.tr-table tfoot th,
+.tr-table tfoot td {
+  border-top: var(--border);
+  border-bottom: none;
+  font-size: var(--text-sm);
+}
+
+.tr-table tfoot th {
+  text-align: right;
+}
+
+.tr-truncate {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tr-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* Feedback --------------------------------------------------------------- */
+
+.tr-notice {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.tr-notice--error {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-fg);
+  color: var(--color-danger-fg);
+}
+
+.tr-notice--success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-fg);
+  color: var(--color-success-fg);
+}
+
+.tr-notice--info {
+  background: var(--color-info-bg);
+  border-color: var(--color-info-fg);
+  color: var(--color-info-fg);
+}
+
+.tr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.tr-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.tr-badge--success { background: var(--color-success-bg); color: var(--color-success-fg); }
+.tr-badge--warning { background: var(--color-warning-bg); color: var(--color-warning-fg); }
+.tr-badge--danger { background: var(--color-danger-bg); color: var(--color-danger-fg); }
+.tr-badge--info { background: var(--color-info-bg); color: var(--color-info-fg); }
+.tr-badge--neutral { background: var(--color-neutral-bg); color: var(--color-neutral-fg); }
+
+.tr-sandbox {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-warning-fg);
+  border-radius: var(--radius);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tr-empty {
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.tr-empty__title {
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+
+.tr-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-success-fg);
+  border-radius: var(--radius);
+  background: var(--color-success-bg);
+  font-size: var(--text-sm);
+}
+
+.tr-reveal__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tr-reveal__value code {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+/* Page header ------------------------------------------------------------ */
+
+.tr-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.tr-page-header__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.tr-page-header__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.tr-page-header__description {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.tr-page-header__back {
+  font-size: var(--text-sm);
+}

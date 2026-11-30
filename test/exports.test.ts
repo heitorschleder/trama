@@ -1,0 +1,55 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import * as trama from "../src/index";
+
+const EXPECTED = [
+  "Button",
+  "buttonClass",
+  "CopyButton",
+  "EmptyState",
+  "Field",
+  "Input",
+  "LoadError",
+  "Money",
+  "Notice",
+  "PageHeader",
+  "Pager",
+  "SandboxTag",
+  "SecretReveal",
+  "Select",
+  "StatusBadge",
+  "SubmitButton",
+  "Table",
+  "Textarea",
+  "formatMinor",
+  "parseAmount",
+];
+
+describe("package entry", () => {
+  it("exports every component and helper", () => {
+    expect(Object.keys(trama).sort()).toEqual([...EXPECTED].sort());
+  });
+});
+
+const DIST = join(import.meta.dirname, "../dist");
+
+describe.runIf(existsSync(DIST))("built package", () => {
+  it("keeps the use-client directive on components that need the browser", () => {
+    for (const file of ["CopyButton.js", "LoadError.js", "SubmitButton.js"]) {
+      expect(readFileSync(join(DIST, "components", file), "utf8").startsWith('"use client";'), file).toBe(true);
+    }
+  });
+
+  it("ships the stylesheets in cascade order", () => {
+    const styles = readFileSync(join(DIST, "styles.css"), "utf8");
+    const tokens = styles.indexOf("--control-height:");
+    const base = styles.indexOf(".tr-visually-hidden");
+    const components = styles.indexOf(".tr-button {");
+    expect(tokens).toBeGreaterThan(-1);
+    expect(tokens).toBeLessThan(base);
+    expect(base).toBeLessThan(components);
+    expect(readdirSync(join(DIST, "themes")).sort()).toEqual(["balaio.css", "vintem.css"]);
+    expect(existsSync(join(DIST, "tokens.css"))).toBe(true);
+  });
+});

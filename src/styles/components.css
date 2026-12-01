@@ -1,5 +1,21 @@
 /* Components. Every value comes from tokens.css. */
 
+/* Icons ------------------------------------------------------------------ */
+
+/* Size and stroke come from tokens; CSS wins over the svg's own width, height and stroke-width. */
+.tr-icon {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  stroke-width: var(--icon-stroke);
+  vertical-align: middle;
+}
+
+.tr-icon--sm { width: var(--icon-sm); height: var(--icon-sm); }
+.tr-icon--md { width: var(--icon-md); height: var(--icon-md); }
+.tr-icon--lg { width: var(--icon-lg); height: var(--icon-lg); }
+.tr-icon--xl { width: var(--icon-xl); height: var(--icon-xl); }
+
 /* Buttons ---------------------------------------------------------------- */
 
 .tr-button {
@@ -232,21 +248,13 @@ textarea.tr-input {
 .tr-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   padding: 0 var(--space-2);
   border-radius: var(--radius);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
   line-height: 20px;
   white-space: nowrap;
-}
-
-.tr-badge::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 .tr-badge--success { background: var(--color-success-bg); color: var(--color-success-fg); }

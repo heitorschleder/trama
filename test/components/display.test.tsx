@@ -2,7 +2,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { Truck } from "lucide-react";
 import { EmptyState } from "../../src/components/EmptyState";
+import { Icon } from "../../src/components/Icon";
 import { LoadError } from "../../src/components/LoadError";
 import { Money } from "../../src/components/Money";
 import { Notice } from "../../src/components/Notice";
@@ -11,11 +13,45 @@ import { Pager } from "../../src/components/Pager";
 import { SandboxTag } from "../../src/components/SandboxTag";
 import { StatusBadge } from "../../src/components/StatusBadge";
 
+describe("Icon", () => {
+  it("is hidden from assistive tech when it has no label", () => {
+    const { container } = render(<Icon icon={Truck} />);
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+    expect(svg).toHaveAttribute("focusable", "false");
+    expect(svg).toHaveClass("tr-icon", "tr-icon--md");
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("is an image with the given name when labelled", () => {
+    render(<Icon icon={Truck} label="Shipped" size="lg" />);
+    const img = screen.getByRole("img", { name: "Shipped" });
+    expect(img).not.toHaveAttribute("aria-hidden");
+    expect(img).toHaveClass("tr-icon", "tr-icon--lg");
+  });
+});
+
 describe("StatusBadge", () => {
-  it.each(["success", "warning", "danger", "info", "neutral"] as const)("renders the %s tone with its label", (tone) => {
-    render(<StatusBadge label="Captured" tone={tone} />);
-    const badge = screen.getByText("Captured");
+  it.each([
+    ["success", "lucide-circle-check"],
+    ["warning", "lucide-triangle-alert"],
+    ["danger", "lucide-circle-x"],
+    ["info", "lucide-info"],
+    ["neutral", "lucide-circle-dashed"],
+  ] as const)("renders the %s tone with its label and a hidden icon", (tone, iconClass) => {
+    const { container } = render(<StatusBadge label="Captured" tone={tone} />);
+    const badge = screen.getByText("Captured").closest(".tr-badge");
     expect(badge).toHaveClass("tr-badge", `tr-badge--${tone}`);
+    expect(badge).toHaveTextContent("Captured");
+    const icons = container.querySelectorAll("svg.tr-icon");
+    expect(icons).toHaveLength(1);
+    expect(icons[0]).toHaveClass(iconClass);
+    expect(icons[0]).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("takes a specific icon for the status", () => {
+    const { container } = render(<StatusBadge label="Shipped" tone="info" icon={Truck} />);
+    expect(container.querySelector("svg")).toHaveClass("lucide-truck");
   });
 });
 

@@ -11,7 +11,7 @@ describe("component class names", () => {
   it.each(components)("%s only uses tr- classes the stylesheets define", (file) => {
     const source = readFileSync(join(SRC, "components", file), "utf8");
     const used = [...source.matchAll(/tr-[A-Za-z0-9_-]+/g)].map((m) => m[0].replace(/--$/, ""));
-    const missing = used.filter((name) => !name.endsWith("-") && !defined.has(name) && !name.startsWith("tr-badge--") && !name.startsWith("tr-notice--") && !name.startsWith("tr-button--") && !name.startsWith("tr-icon--") && !name.startsWith("tr-stat__delta--"));
+    const missing = used.filter((name) => !name.endsWith("-") && !defined.has(name) && !name.startsWith("tr-badge--") && !name.startsWith("tr-notice--") && !name.startsWith("tr-button--") && !name.startsWith("tr-icon--") && !name.startsWith("tr-stat__delta--") && !name.startsWith("tr-avatar--"));
     expect(missing).toEqual([]);
   });
 
@@ -20,6 +20,7 @@ describe("component class names", () => {
     for (const name of ["error", "success", "info"]) expect(defined.has(`tr-notice--${name}`)).toBe(true);
     for (const name of ["primary", "secondary", "danger", "dangerSolid"]) expect(defined.has(`tr-button--${name}`)).toBe(true);
     for (const name of ["sm", "md", "lg", "xl"]) expect(defined.has(`tr-icon--${name}`)).toBe(true);
+    for (const name of ["sm", "md", "lg"]) expect(defined.has(`tr-avatar--${name}`)).toBe(true);
     for (const name of ["positive", "negative", "neutral"]) expect(defined.has(`tr-stat__delta--${name}`)).toBe(true);
   });
 });

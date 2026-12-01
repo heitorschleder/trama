@@ -57,6 +57,9 @@ describe("initials", () => {
     ["  élio   ramos ", "ÉR"],
     ["", "?"],
     ["   ", "?"],
+    ["Livraria Aurora (sample)", "LA"],
+    ["Café 24h", "C2"],
+    ["(sample)", "?"],
   ])("%j → %s", (name, expected) => {
     expect(initials(name)).toBe(expected);
   });

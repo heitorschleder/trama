@@ -1,6 +1,9 @@
-/** First letter of the first and last word, upper-cased for Portuguese names; "?" when there is no name. */
+/**
+ * First letter of the first and last word, upper-cased for Portuguese names; "?" when there is no name.
+ * Words that do not start with a letter or digit, such as "(sample)", are skipped.
+ */
 export function initials(name: string): string {
-  const words = name.normalize("NFC").trim().split(/\s+/).filter(Boolean);
+  const words = name.normalize("NFC").trim().split(/\s+/).filter((word) => /^[\p{L}\p{N}]/u.test(word));
   const first = words[0];
   if (!first) return "?";
   const letter = (word: string) => Array.from(word)[0] ?? "";

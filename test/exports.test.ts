@@ -4,6 +4,11 @@ import { describe, expect, it } from "vitest";
 import * as trama from "../src/index";
 
 const EXPECTED = [
+  "Avatar",
+  "Icon",
+  "NavItem",
+  "StatCard",
+  "initials",
   "Button",
   "buttonClass",
   "CopyButton",

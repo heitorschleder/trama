@@ -33,7 +33,8 @@
     "pack:smoke": "sh scripts/pack-smoke.sh",
     "specimen": "vite --config specimen/vite.config.ts",
     "specimen:build": "vite build --config specimen/vite.config.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "vendor": "sh scripts/vendor.sh"
   },
   "peerDependencies": {
     "react": ">=19",

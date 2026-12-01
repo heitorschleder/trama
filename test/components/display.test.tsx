@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Truck } from "lucide-react";
+import { Inbox, Truck, Wallet } from "lucide-react";
 import { EmptyState } from "../../src/components/EmptyState";
 import { Icon } from "../../src/components/Icon";
 import { LoadError } from "../../src/components/LoadError";
@@ -11,6 +11,7 @@ import { Notice } from "../../src/components/Notice";
 import { PageHeader } from "../../src/components/PageHeader";
 import { Pager } from "../../src/components/Pager";
 import { SandboxTag } from "../../src/components/SandboxTag";
+import { StatCard } from "../../src/components/StatCard";
 import { StatusBadge } from "../../src/components/StatusBadge";
 
 describe("Icon", () => {
@@ -72,6 +73,54 @@ describe("EmptyState", () => {
     render(<EmptyState title="No payments yet">Create one with the API.</EmptyState>);
     expect(screen.getByText("No payments yet")).toBeInTheDocument();
     expect(screen.getByText("Create one with the API.")).toBeInTheDocument();
+  });
+
+  it("has no icon or action unless given", () => {
+    const { container } = render(<EmptyState title="No payments yet">Create one with the API.</EmptyState>);
+    expect(container.querySelector("svg")).toBeNull();
+    expect(container.querySelector(".tr-empty__action")).toBeNull();
+  });
+
+  it("shows a hidden icon and the action that fills it", () => {
+    const { container } = render(
+      <EmptyState title="No webhook endpoints yet" icon={Inbox} action={<button type="button">Add endpoint</button>}>
+        Add an HTTPS endpoint to receive payment events.
+      </EmptyState>,
+    );
+    expect(container.querySelector("svg.lucide-inbox")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("button", { name: "Add endpoint" }).closest(".tr-empty__action")).not.toBeNull();
+  });
+});
+
+describe("StatCard", () => {
+  it("shows the label, the value and the delta as text", () => {
+    const { container } = render(
+      <StatCard label="Volume today" value="R$ 3.500,00" icon={Wallet} delta={{ text: "+12% vs yesterday", trend: "up", tone: "positive" }} />,
+    );
+    expect(screen.getByText("Volume today")).toBeInTheDocument();
+    expect(screen.getByText("R$ 3.500,00")).toHaveClass("tr-stat__value", "tr-num");
+    const delta = screen.getByText("+12% vs yesterday").closest(".tr-stat__delta");
+    expect(delta).toHaveClass("tr-stat__delta--positive");
+    expect(delta?.querySelector("svg")).toHaveClass("lucide-arrow-up-right");
+    expect(container.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
+  });
+
+  it("marks a rise that is bad news as negative and defaults the tone to neutral", () => {
+    render(
+      <>
+        <StatCard label="Refunds" value="4" delta={{ text: "+3 vs yesterday", trend: "up", tone: "negative" }} />
+        <StatCard label="Approval rate" value="92%" delta={{ text: "No change", trend: "flat" }} />
+      </>,
+    );
+    expect(screen.getByText("+3 vs yesterday").closest(".tr-stat__delta")).toHaveClass("tr-stat__delta--negative");
+    const flat = screen.getByText("No change").closest(".tr-stat__delta");
+    expect(flat).toHaveClass("tr-stat__delta--neutral");
+    expect(flat?.querySelector("svg")).toHaveClass("lucide-arrow-right");
+  });
+
+  it("has no delta line without a delta", () => {
+    const { container } = render(<StatCard label="Payments" value="12" />);
+    expect(container.querySelector(".tr-stat__delta")).toBeNull();
   });
 });
 

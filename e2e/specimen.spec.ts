@@ -19,7 +19,22 @@ test("loads without errors and switches theme", async ({ page }) => {
   await page.getByLabel("Theme").selectOption("balaio");
   expect(await accent(page)).toBe("#8a4a10");
   await expect(page).toHaveURL(/theme=balaio/);
+
+  await page.getByLabel("Theme").selectOption("prosa");
+  expect(await accent(page)).toBe("#83325e");
   expect(errors).toEqual([]);
+});
+
+test("navigation marks the current page and icons follow the kit's scale", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Specimen navigation" });
+  await expect(nav.getByRole("link", { name: "Payments" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.locator("[aria-current]")).toHaveCount(1);
+  const sizes = await page.evaluate(() =>
+    ["sm", "md", "lg", "xl"].map((size) => document.querySelector(`.tr-icon--${size}`)?.getBoundingClientRect().width),
+  );
+  expect(sizes).toEqual([14, 16, 20, 24]);
+  await expect(page.getByRole("img", { name: "Marina Duarte" })).toHaveText("MD");
 });
 
 test("keyboard focus is visible on links, buttons and inputs", async ({ page }) => {
@@ -68,7 +83,7 @@ test("form shows the field error, then the pending label, then the result", asyn
   await expect(amount).toHaveValue("");
 });
 
-for (const theme of ["vintem", "balaio"]) {
+for (const theme of ["vintem", "balaio", "prosa"]) {
   for (const width of [390, 1440]) {
     test(`screenshot ${theme} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

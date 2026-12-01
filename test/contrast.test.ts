@@ -5,6 +5,7 @@ const THEMES = {
   default: ["tokens.css"],
   vintem: ["tokens.css", "themes/vintem.css"],
   balaio: ["tokens.css", "themes/balaio.css"],
+  prosa: ["tokens.css", "themes/prosa.css"],
 };
 
 /** [foreground, background, minimum ratio]. 4.5 for text, 3 for focus rings and control borders. */
@@ -22,6 +23,11 @@ const PAIRS: [string, string, number][] = [
   ["--color-accent", "--color-bg", 4.5],
   ["--color-accent", "--color-accent-subtle", 4.5],
   ["--color-danger-fg", "--color-surface", 4.5],
+  // StatCard deltas and status icons sit on the plain surface.
+  ["--color-success-fg", "--color-surface", 4.5],
+  ["--color-warning-fg", "--color-surface", 4.5],
+  ["--color-info-fg", "--color-surface", 4.5],
+  ["--color-neutral-fg", "--color-surface", 4.5],
   ["--color-success-fg", "--color-success-bg", 4.5],
   ["--color-warning-fg", "--color-warning-bg", 4.5],
   ["--color-danger-fg", "--color-danger-bg", 4.5],

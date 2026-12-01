@@ -59,6 +59,31 @@
 
   /* Shape */
   --radius: 4px;
+  --radius-full: 999px;
   --border: 1px solid var(--color-border);
   --control-height: 32px;
+
+  /* Icons: one size scale and one stroke weight (lucide outline set) */
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
+  --icon-xl: 24px;
+  --icon-stroke: 1.75;
+
+  /* Avatars */
+  --avatar-sm: 24px;
+  --avatar-md: 32px;
+  --avatar-lg: 40px;
+
+  /* Elevation: 1 for cards that sit on the page, 2 for menus and popovers above it */
+  --shadow-1: 0 1px 2px rgb(20 24 24 / 0.06), 0 1px 3px rgb(20 24 24 / 0.08);
+  --shadow-2: 0 2px 4px rgb(20 24 24 / 0.06), 0 6px 16px rgb(20 24 24 / 0.12);
+
+  /* Focus */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* Motion: state changes only; base.css turns it off under prefers-reduced-motion */
+  --duration-fast: 150ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }

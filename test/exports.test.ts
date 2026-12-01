@@ -4,6 +4,11 @@ import { describe, expect, it } from "vitest";
 import * as trama from "../src/index";
 
 const EXPECTED = [
+  "Avatar",
+  "Icon",
+  "NavItem",
+  "StatCard",
+  "initials",
   "Button",
   "buttonClass",
   "CopyButton",
@@ -49,7 +54,7 @@ describe.runIf(existsSync(DIST))("built package", () => {
     expect(tokens).toBeGreaterThan(-1);
     expect(tokens).toBeLessThan(base);
     expect(base).toBeLessThan(components);
-    expect(readdirSync(join(DIST, "themes")).sort()).toEqual(["balaio.css", "vintem.css"]);
+    expect(readdirSync(join(DIST, "themes")).sort()).toEqual(["balaio.css", "prosa.css", "vintem.css"]);
     expect(existsSync(join(DIST, "tokens.css"))).toBe(true);
   });
 });

@@ -51,3 +51,31 @@ action rodou uma vez. Isso complementa as chaves de idempotência do backend; n�
 - `scripts/pack-smoke.sh` roda `npm pack`, instala o tarball num app descartável, roda `tsc` contra os
   tipos publicados e renderiza um componente em Node. Também confere que cada CSS exportado existe no tarball.
 - O pacote fica `"private": true`: publicar é decisão do dono.
+
+## Ícones, identidade e profundidade (U1)
+
+O dono achou as primeiras telas pobres e pediu ícones. A Trama ganhou o que os três apps precisam para
+o redesign:
+
+- **Um único conjunto de ícones:** `lucide-react`, com versão exata em `dependencies`. O app importa o
+  ícone (`import { Truck } from "lucide-react"`) e passa o componente: `<StatusBadge icon={Truck} … />`.
+- **Tamanho e traço vêm do CSS:** `.tr-icon` define `width`, `height` e `stroke-width` a partir de
+  tokens (`--icon-md`, `--icon-stroke`). CSS vence os atributos do próprio `<svg>`, então nenhum ícone
+  foge da escala. O teste Playwright mede os quatro tamanhos (14/16/20/24 px).
+- **Ícone nunca carrega significado sozinho:** sem `label` ele é `aria-hidden`; com `label` vira
+  `role="img"` com nome. Badge, `StatCard`, `NavItem` e `EmptyState` sempre mostram texto.
+- **`StatCard`** separa direção (`trend`: subiu/desceu) de leitura (`tone`: boa ou má notícia). Mais
+  estornos é "subiu" e "negativo"; uma seta verde para cima ali enganaria.
+- **`NavItem`** marca a página atual com `aria-current="page"`, peso maior e uma barra de acento, não só
+  com cor.
+- **`initials`** pega a primeira letra do primeiro e do último nome ("Maria da Silva" → "MS") com
+  `toLocaleUpperCase("pt-BR")` e por *code point*, para acentos ("élio" → "É").
+- **Tema do Prosa:** cada produto tem seu acento (`--color-accent`): verde-azulado no Vintém, ocre no
+  Balaio, vinho no Prosa. O teste de contraste roda nos três.
+- **`npm run vendor -- <app>`** gera o tarball e o coloca em `<app>/vendor/`, que é como os apps
+  instalam o pacote (ele não é publicado).
+
+**Pergunta de entrevista:** por que `lucide-react` é `dependency` e não `peerDependency`? Os componentes
+da Trama importam ícones (o badge escolhe um por tom), então o pacote precisa dele para funcionar. Como
+o app instala a Trama a partir de um tarball, `dependencies` garante que o lucide venha junto e na versão
+testada. O custo é o app não escolher outra versão sem atualizar a Trama (ADR 0003).

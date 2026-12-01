@@ -1,14 +1,15 @@
 # Trama
 
-React components and design tokens shared by the two web apps of this portfolio: the Vintém
-merchant dashboard (payments) and the Balaio storefront and seller dashboard (marketplace). Both apps
-carried copies of the same components; Trama is that code in one package, with one theme per product.
+React components and design tokens shared by the web apps of this portfolio: the Vintém merchant
+dashboard (payments), the Balaio storefront and seller dashboard (marketplace) and the Prosa chat widget
+and operator console (support). The apps carried copies of the same components; Trama is that code in
+one package, with one theme per product.
 
 ![Specimen, Vintém theme](docs/screenshots/vintem-1440.png)
 
-| Vintém theme, 390 px | Balaio theme, 390 px |
-| --- | --- |
-| ![](docs/screenshots/vintem-390.png) | ![](docs/screenshots/balaio-390.png) |
+| Vintém theme, 390 px | Balaio theme, 390 px | Prosa theme, 390 px |
+| --- | --- | --- |
+| ![](docs/screenshots/vintem-390.png) | ![](docs/screenshots/balaio-390.png) | ![](docs/screenshots/prosa-390.png) |
 
 ## What is in it
 
@@ -20,23 +21,34 @@ carried copies of the same components; Trama is that code in one package, with o
 | `Table` | Data table that scrolls sideways on narrow screens; with `label` it is a focusable region. Use `className="tr-num"` on numeric cells. |
 | `Pager` | Previous/next links for cursor pagination. |
 | `PageHeader` | Back link, `h1`, badge, description and page actions. |
-| `StatusBadge` | Status text on a tinted background (`success`, `warning`, `danger`, `info`, `neutral`). |
+| `Icon` | A lucide icon at the kit's size (`sm` 14, `md` 16, `lg` 20, `xl` 24 px) and stroke. Hidden from screen readers unless it gets a `label`. |
+| `StatusBadge` | Status text with an icon on a tinted background (`success`, `warning`, `danger`, `info`, `neutral`); `icon` swaps the tone's icon (a truck for "Shipped"). |
+| `StatCard` | One summary figure: label, value, and an optional change (`delta`: text, `up`/`down`/`flat`, good or bad news). Several go in a `tr-stat-row`. |
+| `NavItem` | A main-navigation link with icon and label; `active` sets `aria-current="page"`. |
+| `Avatar`, `initials` | A person's initials in a circle; `decorative` when the name is written next to it. |
 | `Notice` | Feedback after an action; errors use `role="alert"`, the rest `role="status"`. |
-| `EmptyState` | What is missing and how to get it. |
+| `EmptyState` | What is missing and how to get it, with an optional icon and the action that fills it. |
 | `LoadError` | A page that could not load its data, with a retry button. |
 | `SandboxTag` | Marks the sandbox environment; the description is read out, not only shown on hover. |
 | `CopyButton`, `SecretReveal` | Copy a value; show a credential once. Clipboard failures tell the user to select the text. |
 | `Money`, `formatMinor`, `parseAmount` | Amounts as integer minor units (`2500` = `R$ 25,00`); parsing never goes through floating point. |
 
-Nothing else. A component joins when an app needs it in two places, not before.
+Nothing else. A component joins when an app needs it in two places, not before (the second batch,
+icons to avatars, came with the UI redesign of all three apps).
+
+Icons come from [lucide](https://lucide.dev), pinned in Trama's `dependencies`, so apps import them
+from `lucide-react` and hand the component over: `<NavItem icon={CreditCard} … />`. See
+[ADR 0003](docs/adr/0003-icons-and-identity.md).
 
 ## Use it
 
 The package is not published (`"private": true`). Build a tarball and install it:
 
 ```bash
-npm ci && npm run build && npm pack          # → heitorschleder-trama-0.1.0.tgz
-cd ../your-app && npm install ../trama/heitorschleder-trama-0.1.0.tgz
+npm ci
+npm run vendor -- ../prosa/apps/web     # builds, writes vendor/heitorschleder-trama-0.2.0.tgz there,
+                                        # removes the older Trama tarball
+cd ../prosa/apps/web && npm install ./vendor/heitorschleder-trama-0.2.0.tgz
 ```
 
 Import the stylesheet once at the root, then a theme after it if you want one other than the default:
@@ -79,6 +91,11 @@ Peer dependencies: React 19 and React DOM 19 (`SubmitButton` uses `useFormStatus
 
 - `themes/vintem.css`: cool greys, deep teal accent. Also the default.
 - `themes/balaio.css`: warm greys, deep ochre accent.
+- `themes/prosa.css`: neutral greys, deep wine accent.
+
+Besides colour, type, space and shape, the tokens cover icon sizes and stroke (`--icon-*`), avatar
+sizes, elevation (`--shadow-1` for cards, `--shadow-2` for menus), the focus ring and motion
+(`--duration-fast`, 150 ms, off under reduced motion).
 
 Tests hold every theme to WCAG AA: 4.5:1 for each text/background pair the components use, 3:1 for
 focus rings and input borders. See [ADR 0002](docs/adr/0002-name-and-themes.md).
@@ -91,7 +108,7 @@ npm test              # unit tests (Vitest + Testing Library), token contrast te
 npm run lint && npm run typecheck
 npm run build         # tsc → dist/, plus the stylesheets
 npm run pack:smoke    # installs the tarball into a throwaway app, type-checks and renders it
-npm run specimen      # every component on one page, both themes: http://localhost:8431
+npm run specimen      # every component on one page, every theme: http://localhost:8431
 npm run e2e           # Playwright on the specimen: theme switch, keyboard focus, form states
 SCREENSHOTS=1 npm run e2e   # also refreshes docs/screenshots/
 ```
@@ -103,6 +120,7 @@ To publish later: remove `"private": true` from `package.json`, then `npm publis
 
 - [0001 — Plain CSS with a `tr-` prefix, compiled with `tsc` only](docs/adr/0001-plain-css-with-prefix.md)
 - [0002 — Name, scope and themes](docs/adr/0002-name-and-themes.md)
+- [0003 — Icons, identity and depth](docs/adr/0003-icons-and-identity.md)
 
 ---
 

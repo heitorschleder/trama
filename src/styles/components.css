@@ -441,6 +441,7 @@ textarea.tr-input {
   color: var(--color-text);
 }
 
+.tr-nav-item--active,
 .tr-nav-item[aria-current="page"] {
   background: var(--color-accent-subtle);
   box-shadow: inset 3px 0 0 var(--color-accent);

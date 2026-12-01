@@ -31,7 +31,26 @@ describe("NavItem", () => {
   });
 });
 
+function DroppingLink({ href, className, children }: { href: string; className?: string; children?: ReactNode }) {
+  return (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  );
+}
+
+describe("NavItem with a link wrapper that drops aria-current", () => {
+  it("still shows the current entry through its class", () => {
+    render(<NavItem href="/payments" label="Payments" icon={CreditCard} active linkAs={DroppingLink} />);
+    expect(screen.getByRole("link", { name: "Payments" })).toHaveClass("tr-nav-item", "tr-nav-item--active");
+  });
+});
+
 describe("initials", () => {
+  it("keeps the accent of decomposed (NFD) names", () => {
+    expect(initials("Élio Ramos".normalize("NFD"))).toBe("ÉR");
+  });
+
   it.each([
     ["Maria da Silva", "MS"],
     ["joão", "J"],

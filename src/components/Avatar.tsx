@@ -1,6 +1,6 @@
 /** First letter of the first and last word, upper-cased for Portuguese names; "?" when there is no name. */
 export function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
+  const words = name.normalize("NFC").trim().split(/\s+/).filter(Boolean);
   const first = words[0];
   if (!first) return "?";
   const letter = (word: string) => Array.from(word)[0] ?? "";

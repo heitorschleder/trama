@@ -15,7 +15,9 @@ Prosa used the Balaio theme because it had none of its own.
 
 - **lucide-react is the one icon set,** pinned to an exact version (`1.84.0`) as the package's only
   runtime dependency. Apps import icons from `lucide-react` and pass the component to Trama
-  (`icon={Truck}`), so the same version serves both. `IconComponent` is lucide's `LucideIcon` type.
+  (`icon={Truck}`). Apps list `lucide-react` themselves at the same exact version, so npm installs
+  one copy; a different version would nest a second copy for Trama's own icons (and a
+  `LucideProvider` in the app would not reach them). `IconComponent` is lucide's `LucideIcon` type.
 - **Size and stroke come from CSS,** not props: `.tr-icon` sets `width`, `height` and `stroke-width`
   from `--icon-sm|md|lg|xl` (14/16/20/24 px) and `--icon-stroke` (1.75). CSS beats the svg's own
   attributes, so an icon cannot drift from the scale.

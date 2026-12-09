@@ -690,3 +690,16 @@ textarea.tr-input {
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
+
+.tr-sparkline {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.tr-sparkline__line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useId, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 /** A legend entry: the series name next to a swatch of its colour (and its dash, for lines). */
 export type LegendEntry = { name: string; color: string; dashed?: boolean; shape?: "line" | "square"; detail?: string };
@@ -23,11 +23,16 @@ export type FrameProps = {
   table: { head: string[]; rows: string[][] };
   empty: string;
   width: number;
-  plotRef: RefObject<HTMLDivElement | null>;
+  plotRef: (element: HTMLDivElement | null) => void;
   children: ReactNode;
 };
 
-const TOOLTIP_HALF_WIDTH = 90;
+/** Where the tooltip hangs from its point: centred, or opening inwards near the plot's ends. */
+function align(x: number, width: number): "start" | "middle" | "end" {
+  return x < width / 3 ? "start" : x > (2 * width) / 3 ? "end" : "middle";
+}
+
+const EDGE = 8;
 
 /**
  * The parts every chart shares: caption, legend, a focusable plot read with the arrow keys, a tooltip,
@@ -99,8 +104,8 @@ export function ChartFrame({ title, description, legend, summary, count, active,
           {children}
           {point && (
             <div
-              className="tr-chart__tooltip"
-              style={{ left: Math.min(Math.max(point.x, TOOLTIP_HALF_WIDTH), Math.max(width - TOOLTIP_HALF_WIDTH, TOOLTIP_HALF_WIDTH)), top: point.y }}
+              className={`tr-chart__tooltip tr-chart__tooltip--${align(point.x, width)}`}
+              style={{ left: Math.min(Math.max(point.x, EDGE), Math.max(width - EDGE, EDGE)), top: point.y }}
             >
               {point.content}
             </div>

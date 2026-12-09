@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { Datum } from "./BarChart.js";
 import { ChartFrame, defaultFormat, slot } from "./ChartFrame.js";
 import { useChartWidth } from "./useChartWidth.js";
@@ -58,8 +58,7 @@ export function Donut({
   xLabel?: string;
   empty?: string;
 }) {
-  const plotRef = useRef<HTMLDivElement>(null);
-  const width = useChartWidth(plotRef);
+  const [width, plotRef] = useChartWidth();
   const [active, setActive] = useState<number | null>(null);
   const parts = slices(data);
   const total = parts.reduce((sum, d) => sum + d.value, 0);

@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 
-/** The element's content width, followed with a ResizeObserver; `fallback` on the server and in old browsers. */
-export function useChartWidth(ref: RefObject<HTMLElement | null>, fallback = 600): number {
+/**
+ * The plot's content width, followed with a ResizeObserver; `fallback` on the server and in old browsers.
+ * Returns a callback ref, so the observer follows the element when it mounts late (after an empty state)
+ * or is replaced.
+ */
+export function useChartWidth(fallback = 600): [number, (element: HTMLDivElement | null) => void] {
   const [width, setWidth] = useState(fallback);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    const element = ref.current;
     if (!element || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(([entry]) => {
       const next = Math.floor(entry?.contentRect.width ?? 0);
@@ -14,6 +18,6 @@ export function useChartWidth(ref: RefObject<HTMLElement | null>, fallback = 600
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref]);
-  return width;
+  }, [element]);
+  return [width, setElement];
 }

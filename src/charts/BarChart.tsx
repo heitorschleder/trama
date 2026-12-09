@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ChartFrame, defaultFormat, slot, textWidth } from "./ChartFrame.js";
 import { linear, niceTicks, pickLabels } from "./scale.js";
 import { useChartWidth } from "./useChartWidth.js";
@@ -48,8 +48,7 @@ export function BarChart({
   height?: number;
   empty?: string;
 }) {
-  const plotRef = useRef<HTMLDivElement>(null);
-  const width = useChartWidth(plotRef);
+  const [width, plotRef] = useChartWidth();
   const [active, setActive] = useState<number | null>(null);
   const count = data.length;
   const max = Math.max(0, ...data.map((d) => d.value));

@@ -27,7 +27,10 @@ and accessibility model, for four simple chart types.
   Blocked storage still switches the page for the visit.
 - **Charts are hand-written SVG** with no dependency: `LineChart`, `BarChart`, `Donut`, `Sparkline`.
   They draw in pixels measured with a `ResizeObserver` (600 px on the server), so text is never
-  stretched by a `viewBox`. Ticks are 1/2/5 × 10ⁿ and x labels are thinned to fit.
+  stretched by a `viewBox`. Ticks are 1/2/5 × 10ⁿ and x labels are thinned to fit. The size hook takes
+  a callback ref, so a plot that mounts after an empty or loading state is still measured.
+- **A missing value is a gap, never a zero.** A line series shorter than its labels (this month against
+  last month) or holding `NaN` breaks the line there; the tooltip and the table say "No data".
 - **Series colours are four themed tokens, `--color-chart-1..4`,** in a fixed order with the product's
   hue first. They were checked with a colour-blind simulation (adjacent pairs ΔE ≥ 12 under protan and
   deutan) and hold 3:1 on the surface in both schemes (tested). Status colours are not reused as series.

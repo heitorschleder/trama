@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ChartFrame, defaultFormat, slot, textWidth, type LegendEntry } from "./ChartFrame.js";
 import { linear, niceTicks, pickLabels } from "./scale.js";
 import { useChartWidth } from "./useChartWidth.js";
@@ -8,10 +8,33 @@ import { useChartWidth } from "./useChartWidth.js";
 export type Series = { name: string; values: number[] };
 
 const MAX_SERIES = 4;
+const NO_DATA = "No data";
+
+/** The value at `index`, or undefined when the series has none there (shorter series, NaN, Infinity). */
+function at(series: Series, index: number): number | undefined {
+  const value = series.values[index];
+  return value !== undefined && Number.isFinite(value) ? value : undefined;
+}
+
+/** Path through the defined values; a missing value ends the segment, so a gap never reads as zero. */
+function linePath(series: Series, count: number, x: (i: number) => number, y: (v: number) => number): string {
+  const parts: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const value = at(series, i);
+    if (value === undefined) continue;
+    parts.push(`${i > 0 && at(series, i - 1) !== undefined ? "L" : "M"}${x(i)},${y(value)}`);
+  }
+  return parts.join(" ");
+}
+
+/** A defined value with no defined neighbour draws no line, so it gets a marker instead. */
+const isolated = (series: Series, i: number, count: number) =>
+  at(series, i) !== undefined && (i === 0 || at(series, i - 1) === undefined) && (i === count - 1 || at(series, i + 1) === undefined);
 
 /**
  * Values over an ordered axis (days, weeks). Up to four series, each in its chart slot colour; every
  * series after the first is dashed and the legend names them, so colour is never the only cue.
+ * A value that is missing (series shorter than `labels`, NaN) leaves a gap and reads "No data".
  */
 export function LineChart({
   title,
@@ -40,12 +63,11 @@ export function LineChart({
   empty?: string;
 }) {
   if (series.length > MAX_SERIES) throw new Error(`LineChart takes at most ${MAX_SERIES} series`);
-  const plotRef = useRef<HTMLDivElement>(null);
-  const width = useChartWidth(plotRef);
+  const [width, plotRef] = useChartWidth();
   const [active, setActive] = useState<number | null>(null);
   const count = labels.length;
 
-  const values = series.flatMap((s) => s.values.slice(0, count));
+  const values = series.flatMap((s) => labels.map((_, i) => at(s, i)).filter((v) => v !== undefined));
   const ticks = niceTicks(Math.min(0, ...values), Math.max(0, ...values));
   const tickTexts = ticks.map(tickFormat ?? formatValue);
   const showXTitle = xLabel !== "Label";
@@ -60,13 +82,18 @@ export function LineChart({
   const x = (i: number) => margin.left + (count <= 1 ? plotWidth / 2 : (i * plotWidth) / (count - 1));
   const xTicks = pickLabels(count, Math.max(2, Math.floor(plotWidth / 72)));
 
-  const valueText = (i: number) => series.map((s) => `${s.name} ${formatValue(s.values[i] ?? 0)}`).join(", ");
+  const show = (s: Series, i: number) => {
+    const value = at(s, i);
+    return value === undefined ? NO_DATA : formatValue(value);
+  };
+  const valueText = (i: number) => series.map((s) => `${s.name} ${at(s, i) === undefined ? NO_DATA.toLowerCase() : show(s, i)}`).join(", ");
+  const activeYs = active === null ? [] : series.map((s) => at(s, active)).filter((v) => v !== undefined).map(y);
   const point =
     active === null
       ? null
       : {
           x: x(active),
-          y: Math.min(...series.map((s) => y(s.values[active] ?? 0))),
+          y: activeYs.length > 0 ? Math.min(...activeYs) : y(ticks[0] ?? 0),
           text: `${labels[active]}: ${valueText(active)}`,
           content: (
             <>
@@ -75,7 +102,7 @@ export function LineChart({
                 <span key={s.name} className="tr-chart__tooltip-row">
                   {series.length > 1 && <span className="tr-chart__dot" style={{ background: slot(i) }} />}
                   {series.length > 1 && <span>{s.name}</span>}
-                  <span className="tr-num">{formatValue(s.values[active] ?? 0)}</span>
+                  <span className="tr-num">{show(s, active)}</span>
                 </span>
               ))}
             </>
@@ -95,7 +122,7 @@ export function LineChart({
       onActive={setActive}
       indexAt={(px) => (count <= 1 ? 0 : Math.min(count - 1, Math.max(0, Math.round(((px - margin.left) / plotWidth) * (count - 1)))))}
       point={point}
-      table={{ head: [xLabel, ...series.map((s) => s.name)], rows: labels.map((label, i) => [label, ...series.map((s) => formatValue(s.values[i] ?? 0))]) }}
+      table={{ head: [xLabel, ...series.map((s) => s.name)], rows: labels.map((label, i) => [label, ...series.map((s) => show(s, i))]) }}
       empty={empty}
       width={width}
       plotRef={plotRef}
@@ -129,13 +156,19 @@ export function LineChart({
           <path
             key={s.name}
             className="tr-chart__line"
-            d={labels.map((_, j) => `${j === 0 ? "M" : "L"}${x(j)},${y(s.values[j] ?? 0)}`).join(" ")}
+            d={linePath(s, count, x, y)}
             stroke={slot(i)}
             strokeDasharray={i > 0 ? "6 4" : undefined}
           />
         ))}
-        {count === 1 && series.map((s, i) => <circle key={s.name} className="tr-chart__marker" cx={x(0)} cy={y(s.values[0] ?? 0)} r={4} fill={slot(i)} />)}
-        {active !== null && series.map((s, i) => <circle key={s.name} className="tr-chart__marker" cx={x(active)} cy={y(s.values[active] ?? 0)} r={4} fill={slot(i)} />)}
+        {series.map((s, i) =>
+          labels.map((_, j) => (isolated(s, j, count) ? <circle key={`${i}-${j}`} className="tr-chart__marker" cx={x(j)} cy={y(at(s, j) ?? 0)} r={3} fill={slot(i)} /> : null)),
+        )}
+        {active !== null &&
+          series.map((s, i) => {
+            const value = at(s, active);
+            return value === undefined ? null : <circle key={i} className="tr-chart__marker" cx={x(active)} cy={y(value)} r={4} fill={slot(i)} />;
+          })}
       </svg>
     </ChartFrame>
   );

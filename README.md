@@ -114,7 +114,8 @@ const brl = (minor: number) => formatMinor(minor, "BRL");
 <Sparkline label="Volume, last 14 days" values={totals} formatValue={brl} />
 ```
 
-Pass `empty="No refunds in this period."` to say what is missing when there is no data. Series take
+A line series may be shorter than `labels` (this month against last month): the missing days leave a
+gap and read "No data", never zero. Pass `empty="No refunds in this period."` to say what is missing when there is no data. Series take
 `--color-chart-1` to `--color-chart-4` in order. Slot 1 is the product's own hue. The slots were checked
 for colour-blind separation and hold 3:1 on the surface in both schemes. See
 [ADR 0004](docs/adr/0004-dark-mode-and-charts.md).

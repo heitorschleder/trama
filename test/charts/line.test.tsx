@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { act } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LineChart } from "../../src/charts/LineChart";
 import { formatMinor } from "../../src/money";
 
@@ -105,8 +106,66 @@ describe("LineChart", () => {
     expect(container.innerHTML).not.toContain("NaN");
   });
 
+  it("leaves gaps where a series has no value, and says so", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <LineChart title="Month" labels={["1", "2", "3", "4"]} series={[{ name: "This month", values: [5, Number.NaN, 7] }, { name: "Last month", values: [4, 4, 4, 4] }]} />,
+    );
+    const path = container.querySelector("path.tr-chart__line")?.getAttribute("d") ?? "";
+    expect(path.match(/M/g)).toHaveLength(2);
+    expect(path.match(/L/g) ?? []).toHaveLength(0);
+    const rows = within(screen.getByRole("table", { name: "Month" })).getAllByRole("row");
+    expect(rows[2]?.textContent).toBe("2No data4");
+    expect(rows[4]?.textContent).toBe("4No data4");
+    await user.tab();
+    await user.keyboard("{End}");
+    expect(container.querySelector("[aria-live='polite']")).toHaveTextContent("4: This month no data, Last month 4");
+    expect(container.innerHTML).not.toContain("NaN");
+  });
+
+  it("keeps the tooltip inside the plot at both ends", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<LineChart title="Volume" labels={LABELS} series={[{ name: "Volume", values: [1, 2, 3] }]} />);
+    await user.tab();
+    await user.keyboard("{Home}");
+    const tooltip = () => container.querySelector(".tr-chart__tooltip");
+    expect(tooltip()).toHaveClass("tr-chart__tooltip--start");
+    await user.keyboard("{ArrowRight}");
+    expect(tooltip()).not.toHaveClass("tr-chart__tooltip--start");
+    expect(tooltip()).not.toHaveClass("tr-chart__tooltip--end");
+    await user.keyboard("{End}");
+    expect(tooltip()).toHaveClass("tr-chart__tooltip--end");
+  });
+
+  it("measures its width once data arrives after an empty first render", () => {
+    const observers: { callback: ResizeObserverCallback; targets: Element[] }[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        targets: Element[] = [];
+        constructor(public callback: ResizeObserverCallback) {
+          observers.push(this);
+        }
+        observe(target: Element) {
+          this.targets.push(target);
+        }
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+    const { container, rerender } = render(<LineChart title="Volume" labels={[]} series={[{ name: "Volume", values: [] }]} />);
+    rerender(<LineChart title="Volume" labels={LABELS} series={[{ name: "Volume", values: [1, 2, 3] }]} />);
+    const plot = container.querySelector(".tr-chart__plot");
+    const observer = observers.find((o) => o.targets.includes(plot as Element));
+    expect(observer).toBeDefined();
+    act(() => observer?.callback([{ contentRect: { width: 358 } } as ResizeObserverEntry], {} as ResizeObserver));
+    expect(container.querySelector("svg")).toHaveAttribute("width", "358");
+  });
+
   it("takes at most four series", () => {
     const series = [1, 2, 3, 4, 5].map((n) => ({ name: `S${n}`, values: [n] }));
     expect(() => render(<LineChart title="Too many" labels={["a"]} series={series} />)).toThrow("LineChart takes at most 4 series");
   });
 });
+
+afterEach(() => vi.unstubAllGlobals());

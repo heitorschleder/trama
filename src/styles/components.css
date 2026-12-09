@@ -637,6 +637,15 @@ textarea.tr-input {
   transform: translate(-50%, calc(-100% - var(--space-3)));
 }
 
+/* Near the ends the tooltip opens inwards, so the plot's sideways clip never cuts it. */
+.tr-chart__tooltip--start {
+  transform: translate(calc(-1 * var(--space-2)), calc(-100% - var(--space-3)));
+}
+
+.tr-chart__tooltip--end {
+  transform: translate(calc(-100% + var(--space-2)), calc(-100% - var(--space-3)));
+}
+
 .tr-chart__tooltip-row {
   display: flex;
   align-items: center;

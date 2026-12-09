@@ -5,6 +5,12 @@ import * as trama from "../src/index";
 
 const EXPECTED = [
   "Avatar",
+  "BarChart",
+  "ColorSchemeToggle",
+  "Donut",
+  "LineChart",
+  "Sparkline",
+  "colorSchemeScript",
   "Icon",
   "NavItem",
   "StatCard",
@@ -41,8 +47,8 @@ const DIST = join(import.meta.dirname, "../dist");
 
 describe.runIf(existsSync(DIST))("built package", () => {
   it("keeps the use-client directive on components that need the browser", () => {
-    for (const file of ["CopyButton.js", "LoadError.js", "SubmitButton.js"]) {
-      expect(readFileSync(join(DIST, "components", file), "utf8").startsWith('"use client";'), file).toBe(true);
+    for (const file of ["components/CopyButton.js", "components/LoadError.js", "components/SubmitButton.js", "components/ColorSchemeToggle.js", "charts/LineChart.js", "charts/BarChart.js", "charts/Donut.js", "charts/ChartFrame.js"]) {
+      expect(readFileSync(join(DIST, file), "utf8").startsWith('"use client";'), file).toBe(true);
     }
   });
 

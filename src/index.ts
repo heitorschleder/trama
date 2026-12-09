@@ -1,5 +1,10 @@
 export { Avatar, initials } from "./components/Avatar.js";
+export { BarChart, type Datum } from "./charts/BarChart.js";
+export { Donut } from "./charts/Donut.js";
+export { LineChart, type Series } from "./charts/LineChart.js";
+export { Sparkline } from "./charts/Sparkline.js";
 export { Button, buttonClass, type ButtonVariant } from "./components/Button.js";
+export { ColorSchemeToggle, colorSchemeScript, type ColorScheme } from "./components/ColorSchemeToggle.js";
 export { CopyButton } from "./components/CopyButton.js";
 export { EmptyState } from "./components/EmptyState.js";
 export { Field, type ControlProps } from "./components/Field.js";

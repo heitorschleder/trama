@@ -37,10 +37,17 @@ const PAIRS: [string, string, number][] = [
   ["--color-focus", "--color-bg", 3],
   ["--color-border-strong", "--color-surface", 3],
   ["--color-border-strong", "--color-bg", 3],
+  // Chart marks (lines, bars, donut segments) sit on the surface: 3:1 for non-text graphics.
+  ["--color-chart-1", "--color-surface", 3],
+  ["--color-chart-2", "--color-surface", 3],
+  ["--color-chart-3", "--color-surface", 3],
+  ["--color-chart-4", "--color-surface", 3],
 ];
 
-describe.each(Object.entries(THEMES))("%s theme contrast", (_name, files) => {
-  const tokens = readTokens(files);
+const CASES = Object.entries(THEMES).flatMap(([name, files]) => (["light", "dark"] as const).map((mode) => [name, mode, files] as const));
+
+describe.each(CASES)("%s theme, %s scheme, contrast", (_name, mode, files) => {
+  const tokens = readTokens(files, mode);
   it.each(PAIRS)("%s on %s ≥ %d", (fg, bg, min) => {
     const [fore, back] = [tokens[fg], tokens[bg]];
     if (!fore || !back) throw new Error(`missing ${fg} or ${bg}`);

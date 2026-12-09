@@ -79,3 +79,40 @@ o redesign:
 da Trama importam ícones (o badge escolhe um por tom), então o pacote precisa dele para funcionar. Como
 o app instala a Trama a partir de um tarball, `dependencies` garante que o lucide venha junto e na versão
 testada. O custo é o app não escolher outra versão sem atualizar a Trama (ADR 0003).
+
+## Modo escuro e gráficos (U8)
+
+**Modo escuro.** Cada token de cor virou `light-dark(<claro>, <escuro>)`. O `:root` declara
+`color-scheme: light dark`, então a página segue o sistema operacional sem nada a mais. O
+`ColorSchemeToggle` grava a escolha no `localStorage` e põe `data-color-scheme="dark"` (ou `light`) no
+`<html>`, que fixa o `color-scheme`. Uma declaração por token mantém a regra do ADR 0002: o tema define
+cada cor uma vez, para os dois esquemas. As paletas escuras foram escolhidas, não invertidas, e o
+teste de contraste roda cada par nos dois esquemas.
+
+- **Por que `useSyncExternalStore`?** A verdade é o atributo no `<html>` (é o que o CSS lê). O
+  componente assina mudanças nesse atributo com um `MutationObserver`, então dois toggles na mesma
+  página concordam, e o servidor renderiza "System" sem divergir da hidratação.
+- **Flash no SSR:** `colorSchemeScript` roda inline no `<head>`, antes da primeira pintura, e aplica a
+  escolha salva. Se o `localStorage` estiver bloqueado, o `try/catch` deixa a página no padrão.
+
+**Gráficos sem biblioteca.** `LineChart`, `BarChart`, `Donut` e `Sparkline` são SVG escrito à mão.
+Uma biblioteca traria 100–400 kB, outro visual e outro modelo de acessibilidade para quatro tipos
+simples.
+
+- **Pixels medidos, não `viewBox`:** um `ResizeObserver` mede a largura do contêiner e o SVG é
+  desenhado nela; com `viewBox` o texto encolheria junto no celular. No servidor a largura é 600 px, e
+  o plot corta o excesso lateral para a página nunca rolar para o lado.
+- **Escala "bonita":** `niceTicks` escolhe passos de 1, 2 ou 5 × 10ⁿ; `pickLabels` afina os rótulos
+  do eixo x para caberem, sempre com o primeiro e o último.
+- **Cores das séries:** `--color-chart-1..4`, em ordem fixa, com a cor do produto primeiro. Foram
+  validadas com simulação de daltonismo (protanopia e deuteranopia) e têm 3:1 contra a superfície
+  nos dois esquemas. Cor nunca é o único sinal: legenda com nome, linhas tracejadas a partir da
+  segunda série, e o item ativo apaga os outros.
+- **Acessibilidade:** o plot é um único ponto de tabulação (`role="img"` com resumo); setas, Home e
+  End andam pelos pontos; o texto do tooltip é repetido numa região `aria-live="polite"`; e os dados
+  completos ficam numa tabela visualmente oculta. Detalhe que o teste e2e pegou: uma `<table>` cresce
+  até caber o conteúdo mesmo com `width: 1px`, então a classe de ocultar fica num `div` em volta.
+
+**Pergunta de entrevista:** como um gráfico SVG fica acessível? Dando um nome e um resumo ao gráfico,
+navegação por teclado que lê ponto a ponto, uma região viva para o leitor de tela e a tabela com
+todos os números. A tabela é o que realmente serve a quem não vê o gráfico.

@@ -3,8 +3,10 @@ import { join } from "node:path";
 
 const STYLES = join(import.meta.dirname, "../src/styles/");
 
-/** Reads the custom properties declared in the given stylesheets; later files win, as in the cascade. */
-export function readTokens(files: string[]): Record<string, string> {
+export type Mode = "light" | "dark";
+
+/** The raw custom properties declared in the given stylesheets; later files win, as in the cascade. */
+export function readRawTokens(files: string[]): Record<string, string> {
   const tokens: Record<string, string> = {};
   for (const file of files) {
     const css = readFileSync(STYLES + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -13,6 +15,16 @@ export function readTokens(files: string[]): Record<string, string> {
     }
   }
   return tokens;
+}
+
+/** The custom properties as the given colour scheme resolves them: `light-dark(a, b)` becomes a or b. */
+export function readTokens(files: string[], mode: Mode = "light"): Record<string, string> {
+  const resolved: Record<string, string> = {};
+  for (const [name, value] of Object.entries(readRawTokens(files))) {
+    const pair = /^light-dark\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/.exec(value);
+    resolved[name] = pair ? (mode === "light" ? pair[1] : pair[2]) ?? value : value;
+  }
+  return resolved;
 }
 
 function channel(hex: string, offset: number): number {

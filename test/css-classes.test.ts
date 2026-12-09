@@ -7,9 +7,9 @@ const css = ["styles/base.css", "styles/components.css"].map((f) => readFileSync
 const defined = new Set([...css.matchAll(/\.(tr-[A-Za-z0-9_-]+)/g)].map((m) => m[1]));
 
 describe("component class names", () => {
-  const components = readdirSync(join(SRC, "components")).filter((f) => f.endsWith(".tsx"));
+  const components = ["components", "charts"].flatMap((dir) => readdirSync(join(SRC, dir)).filter((f) => f.endsWith(".tsx")).map((f) => `${dir}/${f}`));
   it.each(components)("%s only uses tr- classes the stylesheets define", (file) => {
-    const source = readFileSync(join(SRC, "components", file), "utf8");
+    const source = readFileSync(join(SRC, file), "utf8");
     const used = [...source.matchAll(/tr-[A-Za-z0-9_-]+/g)].map((m) => m[0].replace(/--$/, ""));
     const missing = used.filter((name) => !name.endsWith("-") && !defined.has(name) && !name.startsWith("tr-badge--") && !name.startsWith("tr-notice--") && !name.startsWith("tr-button--") && !name.startsWith("tr-icon--") && !name.startsWith("tr-stat__delta--") && !name.startsWith("tr-avatar--"));
     expect(missing).toEqual([]);

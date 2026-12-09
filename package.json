@@ -1,6 +1,6 @@
 {
   "name": "@heitorschleder/trama",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "React components and design tokens shared by the Vintém, Balaio and Prosa apps.",
   "private": true,
   "license": "MIT",

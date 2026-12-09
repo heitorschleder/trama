@@ -14,7 +14,12 @@ import {
 import { useActionState, useEffect, useState } from "react";
 import {
   Avatar,
+  BarChart,
   Button,
+  ColorSchemeToggle,
+  Donut,
+  LineChart,
+  Sparkline,
   CopyButton,
   EmptyState,
   Field,
@@ -52,6 +57,75 @@ const SAMPLE_PAYMENTS: { id: string; customer: string; method: Method; status: s
   { id: "pay_sample_05", customer: "Bia", method: "Pix", status: "Expired", tone: "neutral", minor: 4500, day: "28 Nov", created: "28 Nov 2026, 18:09" },
   { id: "pay_sample_06", customer: "Renato Alves", method: "Pix", status: "Paid", tone: "success", minor: 62000, day: "28 Nov", created: "28 Nov 2026, 09:41" },
 ];
+
+/**
+ * Two sample weeks for the charts, clearly sample data: amounts in centavos per day, by method, and
+ * decline counts by reason. Fixed numbers, so screenshots and tests see the same page every time.
+ */
+const SAMPLE_DAYS = ["16 Nov", "17 Nov", "18 Nov", "19 Nov", "20 Nov", "21 Nov", "22 Nov", "23 Nov", "24 Nov", "25 Nov", "26 Nov", "27 Nov", "28 Nov", "29 Nov"];
+const SAMPLE_PIX = [182000, 164500, 210300, 198000, 241200, 305400, 288100, 176900, 190200, 226800, 219500, 262300, 318700, 296400];
+const SAMPLE_CARD = [121500, 98400, 133200, 142900, 151000, 204700, 187300, 109800, 117600, 139100, 148200, 171600, 226400, 201900];
+const SAMPLE_PAYMENTS_PER_DAY = [38, 31, 44, 42, 49, 63, 58, 35, 37, 46, 45, 52, 67, 61];
+const SAMPLE_DECLINES = [
+  { label: "Insufficient funds", value: 23 },
+  { label: "Suspected fraud (antifraud rules)", value: 9 },
+  { label: "Card expired", value: 6 },
+  { label: "Issuer unavailable", value: 2 },
+];
+const brl = (minor: number) => formatMinor(minor, "BRL");
+/** Axis ticks in whole reais: R$ 3.000 reads faster than R$ 3.000,00 at axis size. */
+const brlShort = (minor: number) => `R$ ${new Intl.NumberFormat("pt-BR").format(Math.round(minor / 100))}`;
+
+function Reports() {
+  const total = SAMPLE_PIX.map((pix, i) => pix + (SAMPLE_CARD[i] ?? 0));
+  return (
+    <section className="tr-section" aria-labelledby="reports">
+      <h2 id="reports">Reports</h2>
+      <p className="tr-muted sp-intro">Sample data, 16–29 Nov. Focus a chart and use the arrow keys to read each point.</p>
+      <div className="sp-charts">
+        <div className="tr-panel sp-chart-wide">
+          <LineChart
+            title="Volume per day by method"
+            description="Captured payments, in reais"
+            labels={SAMPLE_DAYS}
+            xLabel="Day"
+            series={[
+              { name: "Pix", values: SAMPLE_PIX },
+              { name: "Card", values: SAMPLE_CARD },
+            ]}
+            formatValue={brl}
+            tickFormat={brlShort}
+          />
+        </div>
+        <div className="tr-panel">
+          <BarChart title="Payments per day" data={SAMPLE_DAYS.map((label, i) => ({ label, value: SAMPLE_PAYMENTS_PER_DAY[i] ?? 0 }))} xLabel="Day" />
+        </div>
+        <div className="tr-panel">
+          <Donut
+            title="Method mix"
+            description="Share of volume"
+            xLabel="Method"
+            data={[
+              { label: "Pix", value: SAMPLE_PIX.reduce((a, b) => a + b, 0) },
+              { label: "Card", value: SAMPLE_CARD.reduce((a, b) => a + b, 0) },
+            ]}
+            formatValue={brlShort}
+          />
+        </div>
+        <div className="tr-panel">
+          <BarChart title="Decline reasons" layout="horizontal" xLabel="Reason" data={SAMPLE_DECLINES} />
+        </div>
+        <div className="tr-panel">
+          <BarChart title="Refunds" data={[]} empty="No refunds in this period." />
+        </div>
+        <div className="tr-panel sp-trend">
+          <span className="tr-muted">Volume, 14 days</span>
+          <Sparkline label="Volume, 16–29 Nov" values={total} formatValue={brl} />
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const METHOD_ICONS: Record<Method, LucideIcon> = { Pix: QrCode, Card: CreditCard };
 
@@ -173,6 +247,7 @@ export function Specimen() {
       <header className="sp-bar">
         <strong>Trama component specimen</strong>
         <SandboxTag description="Sample data on this page; nothing is sent anywhere" />
+        <ColorSchemeToggle />
         <label className="sp-theme">
           <span className="tr-field__label">Theme</span>
           <select
@@ -275,6 +350,8 @@ export function Specimen() {
             </tfoot>
           </Table>
           <Pager previous={{ href: "#", label: "Newer payments" }} next={{ href: "#", label: "Older payments" }} />
+
+          <Reports />
 
           <section className="tr-section" aria-labelledby="forms">
             <h2 id="forms">Form, validation and pending state</h2>

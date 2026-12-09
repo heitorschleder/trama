@@ -684,6 +684,10 @@ textarea.tr-input {
   opacity: 0.45;
 }
 
+.tr-chart__center {
+  fill: var(--color-text);
+}
+
 .tr-chart__center-value {
   fill: var(--color-text);
   font-size: var(--text-lg);

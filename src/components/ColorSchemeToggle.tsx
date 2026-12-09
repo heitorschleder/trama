@@ -1,7 +1,7 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { Icon } from "./Icon.js";
 
 /** `system` follows the OS (prefers-color-scheme); `light` and `dark` pin the page. */
@@ -30,10 +30,14 @@ function stored(): ColorScheme {
   }
 }
 
-function apply(scheme: ColorScheme) {
+function pin(scheme: ColorScheme) {
   const root = document.documentElement;
   if (scheme === "system") root.removeAttribute("data-color-scheme");
   else root.setAttribute("data-color-scheme", scheme);
+}
+
+function apply(scheme: ColorScheme) {
+  pin(scheme);
   try {
     if (scheme === "system") localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, scheme);
@@ -42,27 +46,36 @@ function apply(scheme: ColorScheme) {
   }
 }
 
+/** The attribute on <html> is the truth: it is what the stylesheet reads, whoever set it. */
+function current(): ColorScheme {
+  const value = document.documentElement.getAttribute("data-color-scheme");
+  return value === "light" || value === "dark" ? value : "system";
+}
+
+function subscribe(onChange: () => void): () => void {
+  // Without colorSchemeScript in <head>, the stored choice applies here, after the first render.
+  if (!document.documentElement.hasAttribute("data-color-scheme")) pin(stored());
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-color-scheme"] });
+  onChange();
+  return () => observer.disconnect();
+}
+
 /**
  * Lets a person pick light, dark or the OS setting. The choice is kept in localStorage and set as
  * `data-color-scheme` on <html>, which tokens.css turns into `color-scheme`.
  */
 export function ColorSchemeToggle({ label = "Color scheme" }: { label?: string }) {
   const name = useId();
-  // Starts at "system" so the server and the first client render agree; the stored choice follows.
-  const [scheme, setScheme] = useState<ColorScheme>("system");
-  useEffect(() => setScheme(stored()), []);
-
-  function choose(next: ColorScheme) {
-    setScheme(next);
-    apply(next);
-  }
+  // The server renders "system"; the client follows <html>, so two toggles on a page agree.
+  const scheme = useSyncExternalStore(subscribe, current, () => "system" as const);
 
   return (
     <fieldset className="tr-segmented">
       <legend className="tr-visually-hidden">{label}</legend>
       {OPTIONS.map((option) => (
         <label key={option.value} className="tr-segmented__option">
-          <input type="radio" name={name} value={option.value} checked={scheme === option.value} onChange={() => choose(option.value)} />
+          <input type="radio" name={name} value={option.value} checked={scheme === option.value} onChange={() => apply(option.value)} />
           <Icon icon={option.icon} size="sm" />
           <span>{option.label}</span>
         </label>

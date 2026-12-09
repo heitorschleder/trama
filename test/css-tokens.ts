@@ -22,7 +22,7 @@ export function readTokens(files: string[], mode: Mode = "light"): Record<string
   const resolved: Record<string, string> = {};
   for (const [name, value] of Object.entries(readRawTokens(files))) {
     const pair = /^light-dark\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/.exec(value);
-    resolved[name] = pair ? (mode === "light" ? pair[1]! : pair[2]!) : value;
+    resolved[name] = pair ? (mode === "light" ? pair[1] : pair[2]) ?? value : value;
   }
   return resolved;
 }

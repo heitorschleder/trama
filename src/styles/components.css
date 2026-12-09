@@ -659,3 +659,17 @@ textarea.tr-input {
   font-size: var(--text-sm);
   text-align: center;
 }
+
+.tr-chart__label {
+  fill: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.tr-chart__bar {
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* The active bar keeps its colour; the others step back, so the cue is not hue alone. */
+.tr-chart__plot:has(.tr-chart__bar--active) .tr-chart__bar:not(.tr-chart__bar--active) {
+  opacity: 0.45;
+}

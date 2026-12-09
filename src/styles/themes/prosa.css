@@ -4,28 +4,34 @@
  * Status colours match the default theme; only the neutrals and the accent change.
  */
 :root {
-  --color-bg: #f7f6f7;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1eff1;
-  --color-border: #dcd8db;
-  --color-border-strong: #8f878d;
-  --color-text: #211d20;
-  --color-text-muted: #5c555a;
-  --color-text-inverse: #ffffff;
+  --color-bg: light-dark(#f7f6f7, #151215);
+  --color-surface: light-dark(#ffffff, #1f1b1e);
+  --color-surface-muted: light-dark(#f1eff1, #282327);
+  --color-border: light-dark(#dcd8db, #3a3439);
+  --color-border-strong: light-dark(#8f878d, #8a8088);
+  --color-text: light-dark(#211d20, #ebe6ea);
+  --color-text-muted: light-dark(#5c555a, #aea5ab);
+  --color-text-inverse: light-dark(#ffffff, #140f12);
 
-  --color-accent: #83325e;
-  --color-accent-hover: #6a284c;
-  --color-accent-subtle: #f5e9f0;
-  --color-focus: #a3427a;
+  --color-accent: light-dark(#83325e, #d77fb0);
+  --color-accent-hover: light-dark(#6a284c, #e6a2c8);
+  --color-accent-subtle: light-dark(#f5e9f0, #3a1e2e);
+  --color-focus: light-dark(#a3427a, #e08bbb);
 
-  --color-success-bg: #e4f2e7;
-  --color-success-fg: #1d5e2c;
-  --color-warning-bg: #fbf0d9;
-  --color-warning-fg: #7a4b00;
-  --color-danger-bg: #fbe5e3;
-  --color-danger-fg: #8f1f17;
-  --color-info-bg: #e5edf7;
-  --color-info-fg: #1f4a7a;
-  --color-neutral-bg: #ecebec;
-  --color-neutral-fg: #444044;
+  --color-success-bg: light-dark(#e4f2e7, #15301c);
+  --color-success-fg: light-dark(#1d5e2c, #8bd49c);
+  --color-warning-bg: light-dark(#fbf0d9, #362a0e);
+  --color-warning-fg: light-dark(#7a4b00, #eec06a);
+  --color-danger-bg: light-dark(#fbe5e3, #3b1916);
+  --color-danger-fg: light-dark(#8f1f17, #f29d93);
+  --color-info-bg: light-dark(#e5edf7, #162a40);
+  --color-info-fg: light-dark(#1f4a7a, #93bbee);
+  --color-neutral-bg: light-dark(#ecebec, #2c282b);
+  --color-neutral-fg: light-dark(#444044, #c9c2c7);
+
+  /* Chart series, in fixed order: slot 1 is the product's hue (validated for colour-blind separation) */
+  --color-chart-1: light-dark(#a3427a, #d46aa4);
+  --color-chart-2: light-dark(#2f7fd8, #4d9bf0);
+  --color-chart-3: light-dark(#d9771f, #da7a24);
+  --color-chart-4: light-dark(#0f9a8a, #2bb3a2);
 }

@@ -470,3 +470,51 @@ textarea.tr-input {
 .tr-avatar--sm { width: var(--avatar-sm); height: var(--avatar-sm); font-size: var(--text-xs); }
 .tr-avatar--md { width: var(--avatar-md); height: var(--avatar-md); font-size: var(--text-sm); }
 .tr-avatar--lg { width: var(--avatar-lg); height: var(--avatar-lg); font-size: var(--text-md); }
+
+/* Segmented control (ColorSchemeToggle) ---------------------------------- */
+
+.tr-segmented {
+  display: inline-flex;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.tr-segmented__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: calc(var(--control-height) - 6px);
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--radius) - 1px);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* The radio stays in the accessibility tree and takes focus; the label shows its state. */
+.tr-segmented__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tr-segmented__option:hover {
+  color: var(--color-text);
+}
+
+.tr-segmented__option:has(input:checked) {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+
+.tr-segmented__option:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 0;
+}

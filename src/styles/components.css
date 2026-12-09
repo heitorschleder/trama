@@ -673,3 +673,20 @@ textarea.tr-input {
 .tr-chart__plot:has(.tr-chart__bar--active) .tr-chart__bar:not(.tr-chart__bar--active) {
   opacity: 0.45;
 }
+
+/* Segments are parted by a 2 px ring in the surface colour, so neighbours never touch. */
+.tr-chart__segment {
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.tr-chart__plot:has(.tr-chart__segment--active) .tr-chart__segment:not(.tr-chart__segment--active) {
+  opacity: 0.45;
+}
+
+.tr-chart__center-value {
+  fill: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}

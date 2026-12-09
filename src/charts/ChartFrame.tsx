@@ -3,7 +3,7 @@
 import { useId, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 
 /** A legend entry: the series name next to a swatch of its colour (and its dash, for lines). */
-export type LegendEntry = { name: string; color: string; dashed?: boolean; detail?: string };
+export type LegendEntry = { name: string; color: string; dashed?: boolean; shape?: "line" | "square"; detail?: string };
 
 /** What the active point shows: tooltip content near (x, y) in plot pixels, and the same as one line of text. */
 export type ActivePoint = { x: number; y: number; content: ReactNode; text: string };
@@ -70,7 +70,11 @@ export function ChartFrame({ title, description, legend, summary, count, active,
           {legend.map((entry) => (
             <li key={entry.name}>
               <svg className="tr-chart__swatch" width="16" height="10" aria-hidden="true" focusable="false">
-                <line x1="0" y1="5" x2="16" y2="5" stroke={entry.color} strokeWidth="3" strokeDasharray={entry.dashed ? "4 2" : undefined} />
+                {entry.shape === "square" ? (
+                  <rect x="3" y="0" width="10" height="10" rx="2" fill={entry.color} />
+                ) : (
+                  <line x1="0" y1="5" x2="16" y2="5" stroke={entry.color} strokeWidth="3" strokeDasharray={entry.dashed ? "4 2" : undefined} />
+                )}
               </svg>
               <span>{entry.name}</span>
               {entry.detail && <span className="tr-chart__legend-detail tr-num">{entry.detail}</span>}

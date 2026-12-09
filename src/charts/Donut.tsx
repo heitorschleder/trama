@@ -66,12 +66,10 @@ export function Donut({
   const share = (value: number) => `${percent.format((value / total) * 100)} %`;
   const detail = (d: Datum) => `${formatValue(d.value)} · ${share(d.value)}`;
 
-  let start = 0;
-  const arcs = parts.map((d) => {
-    const end = start + (d.value / total) * 2 * Math.PI;
-    const arc = { a0: start, a1: end };
-    start = end;
-    return arc;
+  const turn = (value: number) => (value / total) * 2 * Math.PI;
+  const arcs = parts.map((d, i) => {
+    const a0 = turn(parts.slice(0, i).reduce((sum, p) => sum + p.value, 0));
+    return { a0, a1: a0 + turn(d.value) };
   });
 
   const datum = active === null ? undefined : parts[active];

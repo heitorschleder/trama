@@ -31,6 +31,11 @@ one package, with one theme per product.
 | `LoadError` | A page that could not load its data, with a retry button. |
 | `SandboxTag` | Marks the sandbox environment; the description is read out, not only shown on hover. |
 | `CopyButton`, `SecretReveal` | Copy a value; show a credential once. Clipboard failures tell the user to select the text. |
+| `LineChart` | Values over days or weeks, up to four series (second and later dashed, named in a legend). |
+| `BarChart` | One measure per category: `vertical` for days, `horizontal` for long names such as decline reasons. |
+| `Donut` | Parts of a whole with value and share in the legend; past four slices the rest becomes "Other". |
+| `Sparkline` | A small trend beside a figure; its accessible name reads first, last, low and high. |
+| `ColorSchemeToggle`, `colorSchemeScript` | System, Light or Dark, remembered in `localStorage`; the script applies the choice before the first paint. |
 | `Money`, `formatMinor`, `parseAmount` | Amounts as integer minor units (`2500` = `R$ 25,00`); parsing never goes through floating point. |
 
 Nothing else. A component joins when an app needs it in two places, not before (the second batch,
@@ -46,9 +51,9 @@ The package is not published (`"private": true`). Build a tarball and install it
 
 ```bash
 npm ci
-npm run vendor -- ../prosa/apps/web     # builds, writes vendor/heitorschleder-trama-0.2.0.tgz there,
+npm run vendor -- ../prosa/apps/web     # builds, writes vendor/heitorschleder-trama-0.3.0.tgz there,
                                         # removes the older Trama tarball
-cd ../prosa/apps/web && npm install ./vendor/heitorschleder-trama-0.2.0.tgz
+cd ../prosa/apps/web && npm install ./vendor/heitorschleder-trama-0.3.0.tgz
 ```
 
 Import the stylesheet once at the root, then a theme after it if you want one other than the default:
@@ -84,6 +89,61 @@ not depend on Next.js or a router. Components that need the browser carry `"use 
 
 Peer dependencies: React 19 and React DOM 19 (`SubmitButton` uses `useFormStatus`).
 
+## Charts
+
+Charts are plain SVG, measured to their container, with no chart library. Every chart is a `<figure>`
+named by its `title`. The plot is one tab stop: the arrow keys, Home and End move between points, Escape
+clears. The tooltip text is also read out through a polite live region, and the full data sits in a
+visually hidden table.
+
+```tsx
+import { BarChart, Donut, LineChart, Sparkline, formatMinor } from "@heitorschleder/trama";
+
+const brl = (minor: number) => formatMinor(minor, "BRL");
+
+<LineChart
+  title="Volume per day"
+  labels={days}                                   // ["1 Dec", "2 Dec", …]
+  series={[{ name: "Pix", values: pix }, { name: "Card", values: card }]}
+  formatValue={brl}                               // tooltip and table
+  tickFormat={(m) => `R$ ${Math.round(m / 100)}`} // shorter axis ticks
+  xLabel="Day"
+/>
+<BarChart title="Decline reasons" layout="horizontal" data={[{ label: "Insufficient funds", value: 23 }]} />
+<Donut title="Method mix" data={[{ label: "Pix", value: 3280300 }, { label: "Card", value: 2153600 }]} formatValue={brl} />
+<Sparkline label="Volume, last 14 days" values={totals} formatValue={brl} />
+```
+
+Pass `empty="No refunds in this period."` to say what is missing when there is no data. Series take
+`--color-chart-1` to `--color-chart-4` in order. Slot 1 is the product's own hue. The slots were checked
+for colour-blind separation and hold 3:1 on the surface in both schemes. See
+[ADR 0004](docs/adr/0004-dark-mode-and-charts.md).
+
+## Dark mode
+
+Every colour token has a light and a dark value (`light-dark()`), so a page follows the OS setting with
+no extra work. To let people choose, put the toggle in the app's header and the script in `<head>`, so a
+stored choice applies before the first paint:
+
+```tsx
+// app/layout.tsx (Next.js)
+import { ColorSchemeToggle, colorSchemeScript } from "@heitorschleder/trama";
+
+<html lang="en" suppressHydrationWarning>
+  <head>
+    <script dangerouslySetInnerHTML={{ __html: colorSchemeScript }} />
+  </head>
+  <body>
+    <header>… <ColorSchemeToggle /></header>
+```
+
+The choice is stored under `trama-color-scheme` and set as `data-color-scheme` on `<html>`. "System"
+removes both. `light-dark()` needs Chrome 123, Safari 17.5 or Firefox 120.
+
+| Vintém, dark, 1440 px | Balaio, dark, 390 px | Prosa, dark, 390 px |
+| --- | --- | --- |
+| ![](docs/screenshots/vintem-dark-1440.png) | ![](docs/screenshots/balaio-dark-390.png) | ![](docs/screenshots/prosa-dark-390.png) |
+
 ## Tokens and themes
 
 `tokens.css` declares every colour, type size, space and radius as a CSS custom property. Structure
@@ -97,7 +157,7 @@ Besides colour, type, space and shape, the tokens cover icon sizes and stroke (`
 sizes, elevation (`--shadow-1` for cards, `--shadow-2` for menus), the focus ring and motion
 (`--duration-fast`, 150 ms, off under reduced motion).
 
-Tests hold every theme to WCAG AA: 4.5:1 for each text/background pair the components use, 3:1 for
+Tests hold every theme, in both schemes, to WCAG AA: 4.5:1 for each text/background pair the components use, 3:1 for
 focus rings and input borders. See [ADR 0002](docs/adr/0002-name-and-themes.md).
 
 ## Develop
@@ -121,6 +181,7 @@ To publish later: remove `"private": true` from `package.json`, then `npm publis
 - [0001 — Plain CSS with a `tr-` prefix, compiled with `tsc` only](docs/adr/0001-plain-css-with-prefix.md)
 - [0002 — Name, scope and themes](docs/adr/0002-name-and-themes.md)
 - [0003 — Icons, identity and depth](docs/adr/0003-icons-and-identity.md)
+- [0004 — Dark mode and charts](docs/adr/0004-dark-mode-and-charts.md)
 
 ---
 

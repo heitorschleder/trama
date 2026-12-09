@@ -111,28 +111,31 @@ export function ChartFrame({ title, description, legend, summary, count, active,
         {point?.text ?? ""}
       </p>
       {count > 0 && (
-        <table className="tr-visually-hidden">
-          <caption>{title}</caption>
-          <thead>
-            <tr>
-              {table.head.map((cell) => (
-                <th key={cell} scope="col">
-                  {cell}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {table.rows.map(([first, ...rest], i) => (
-              <tr key={i}>
-                <th scope="row">{first}</th>
-                {rest.map((cell, j) => (
-                  <td key={j}>{cell}</td>
+        // The wrapper hides it: a table grows to fit its cells whatever width it is given.
+        <div className="tr-visually-hidden">
+          <table>
+            <caption>{title}</caption>
+            <thead>
+              <tr>
+                {table.head.map((cell) => (
+                  <th key={cell} scope="col">
+                    {cell}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {table.rows.map(([first, ...rest], i) => (
+                <tr key={i}>
+                  <th scope="row">{first}</th>
+                  {rest.map((cell, j) => (
+                    <td key={j}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </figure>
   );

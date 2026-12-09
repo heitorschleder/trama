@@ -30,7 +30,7 @@ export function pickLabels(count: number, max: number): number[] {
   const picked: number[] = [];
   for (let i = 0; i < count - 1; i += every) picked.push(i);
   // Drop the last regular label when it would crowd the final one.
-  if (picked.length > 1 && count - 1 - (picked.at(-1) ?? 0) < every / 2) picked.pop();
+  if (picked.length > 1 && count - 1 - (picked.at(-1) ?? 0) < every) picked.pop();
   picked.push(count - 1);
   return picked;
 }

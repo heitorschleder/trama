@@ -19,6 +19,7 @@ export function LineChart({
   labels,
   series,
   formatValue = defaultFormat,
+  tickFormat,
   xLabel = "Label",
   yLabel,
   height = 220,
@@ -29,6 +30,8 @@ export function LineChart({
   labels: string[];
   series: Series[];
   formatValue?: (value: number) => string;
+  /** Value-axis ticks, when shorter than `formatValue` reads better (R$ 3.000 against R$ 3.000,00). */
+  tickFormat?: (value: number) => string;
   /** Names the categories in the data table (and under the axis when it is not the default). */
   xLabel?: string;
   /** Unit or measure, shown above the value axis. */
@@ -44,7 +47,7 @@ export function LineChart({
 
   const values = series.flatMap((s) => s.values.slice(0, count));
   const ticks = niceTicks(Math.min(0, ...values), Math.max(0, ...values));
-  const tickTexts = ticks.map(formatValue);
+  const tickTexts = ticks.map(tickFormat ?? formatValue);
   const showXTitle = xLabel !== "Label";
   const margin = {
     top: yLabel ? 24 : 10,

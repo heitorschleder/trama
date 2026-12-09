@@ -48,6 +48,19 @@ describe("BarChart", () => {
     expect(bars[0]).not.toHaveClass("tr-chart__bar--active");
   });
 
+  it("formats value ticks apart from values when asked", () => {
+    const { container } = render(<BarChart title="Declines" data={REASONS} tickFormat={(v) => `${v} un.`} />);
+    const ticks = [...container.querySelectorAll(".tr-chart__tick")].map((t) => t.textContent);
+    expect(ticks).toContain("0 un.");
+  });
+
+  it("keeps the first and last category labels inside the plot", () => {
+    const { container } = render(<BarChart title="Per day" data={REASONS} />);
+    const labels = [...container.querySelectorAll("text.tr-chart__tick")].filter((t) => REASONS.some((r) => r.label === t.textContent));
+    expect(labels[0]).toHaveAttribute("text-anchor", "start");
+    expect(labels.at(-1)).toHaveAttribute("text-anchor", "end");
+  });
+
   it("says when there is nothing to plot", () => {
     render(<BarChart title="Decline reasons" data={[]} empty="No declines in this range." />);
     expect(screen.getByText("No declines in this range.")).toBeInTheDocument();

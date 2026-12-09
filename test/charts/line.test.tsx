@@ -76,6 +76,19 @@ describe("LineChart", () => {
     expect(container.querySelector(".tr-chart__tooltip")).toBeNull();
   });
 
+  it("formats axis ticks apart from values when asked", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <LineChart title="Volume" labels={LABELS} series={[{ name: "Volume", values: [12000, 30000, 18000] }]} formatValue={money} tickFormat={(v) => `R$ ${v / 100}`} />,
+    );
+    const ticks = [...container.querySelectorAll(".tr-chart__tick")].map((t) => t.textContent);
+    expect(ticks).toContain("R$ 100");
+    expect(ticks).not.toContain("R$ 100,00");
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(container.querySelector(".tr-chart__tooltip")).toHaveTextContent("R$ 120,00");
+  });
+
   it("says when there is nothing to plot", () => {
     const { container } = render(<LineChart title="Volume" labels={[]} series={[{ name: "Volume", values: [] }]} empty="No payments in this range." />);
     expect(screen.getByText("No payments in this range.")).toBeInTheDocument();

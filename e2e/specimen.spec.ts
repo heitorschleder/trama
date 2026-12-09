@@ -83,16 +83,65 @@ test("form shows the field error, then the pending label, then the result", asyn
   await expect(amount).toHaveValue("");
 });
 
+const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+test("dark scheme: the toggle pins it and a reload keeps it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  expect(await background(page)).toBe("rgb(246, 247, 247)");
+  await page.getByRole("radio", { name: "Dark" }).check();
+  expect(await background(page)).toBe("rgb(18, 22, 22)");
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+  expect(await background(page)).toBe("rgb(18, 22, 22)");
+  await page.getByRole("radio", { name: "System" }).check();
+  expect(await background(page)).toBe("rgb(246, 247, 247)");
+});
+
+test("dark scheme follows the OS until Light is chosen", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/?theme=balaio");
+  expect(await background(page)).toBe("rgb(22, 20, 18)");
+  await page.getByRole("radio", { name: "Light" }).check();
+  expect(await background(page)).toBe("rgb(247, 246, 244)");
+});
+
+test("charts read their points with the keyboard and the pointer", async ({ page }) => {
+  await page.goto("/");
+  const plot = page.getByRole("img", { name: /^Volume per day by method/ });
+  await plot.focus();
+  await page.keyboard.press("ArrowRight");
+  const tooltip = page.locator(".tr-chart__tooltip");
+  await expect(tooltip).toContainText("16 Nov");
+  await expect(tooltip).toContainText("R$ 1.820,00");
+  await page.keyboard.press("End");
+  await expect(tooltip).toContainText("29 Nov");
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toHaveCount(0);
+
+  const bars = page.getByRole("img", { name: /^Payments per day/ });
+  await bars.scrollIntoViewIfNeeded();
+  const box = await bars.boundingBox();
+  if (!box) throw new Error("bar chart not laid out");
+  await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2);
+  await expect(page.locator(".tr-chart__tooltip")).toContainText("29 Nov");
+  await expect(page.getByRole("table", { name: "Decline reasons" })).toBeAttached();
+});
+
+for (const scheme of ["light", "dark"] as const) {
 for (const theme of ["vintem", "balaio", "prosa"]) {
   for (const width of [390, 1440]) {
-    test(`screenshot ${theme} at ${width}px`, async ({ page }) => {
+    test(`screenshot ${theme} ${scheme} at ${width}px`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/?theme=${theme}`);
       await expect(page.getByRole("heading", { level: 1, name: "Payments" })).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, "page scrolls sideways").toBeLessThanOrEqual(0);
       // Screenshots for the README are refreshed on request only, so a plain run leaves the tree clean.
-      if (process.env.SCREENSHOTS) await page.screenshot({ path: `docs/screenshots/${theme}-${width}.png`, fullPage: true });
+      const name = scheme === "light" ? `${theme}-${width}` : `${theme}-dark-${width}`;
+      if (process.env.SCREENSHOTS) await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage: true });
     });
   }
+}
 }

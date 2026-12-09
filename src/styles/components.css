@@ -569,9 +569,12 @@ textarea.tr-input {
   flex: none;
 }
 
+/* Clipped sideways only: before the first measurement the svg has its server width (600 px), and it
+   must not widen the page; the tooltip rises above the plot, so the vertical axis stays visible. */
 .tr-chart__plot {
   position: relative;
   min-width: 0;
+  overflow-x: clip;
   border-radius: var(--radius);
   touch-action: pan-y;
 }

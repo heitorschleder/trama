@@ -46,6 +46,13 @@ describe("pickLabels", () => {
     expect(picked.at(-1)).toBe(29);
   });
 
+  it("never crowds the last label against the one before", () => {
+    const picked = pickLabels(14, 11);
+    const gaps = picked.slice(1).map((p, i) => p - (picked[i] ?? 0));
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(2);
+    expect(picked.at(-1)).toBe(13);
+  });
+
   it("keeps every label when they fit", () => {
     expect(pickLabels(3, 6)).toEqual([0, 1, 2]);
     expect(pickLabels(1, 6)).toEqual([0]);

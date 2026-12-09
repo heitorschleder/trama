@@ -29,6 +29,7 @@ export function BarChart({
   description,
   data,
   formatValue = defaultFormat,
+  tickFormat,
   layout = "vertical",
   xLabel = "Label",
   height = 220,
@@ -38,6 +39,8 @@ export function BarChart({
   description?: string;
   data: Datum[];
   formatValue?: (value: number) => string;
+  /** Value-axis ticks, when shorter than `formatValue` reads better (R$ 3.000 against R$ 3.000,00). */
+  tickFormat?: (value: number) => string;
   layout?: "vertical" | "horizontal";
   /** Names the categories in the data table. */
   xLabel?: string;
@@ -77,7 +80,7 @@ export function BarChart({
       )),
     };
   } else {
-    const tickTexts = ticks.map(formatValue);
+    const tickTexts = ticks.map(tickFormat ?? formatValue);
     const margin = { top: 10, right: 4, bottom: 24, left: Math.max(...tickTexts.map(textWidth)) + 10 };
     const plotWidth = Math.max(width - margin.left - margin.right, 1);
     const band = plotWidth / Math.max(count, 1);
@@ -103,11 +106,16 @@ export function BarChart({
               </text>
             </g>
           ))}
-          {labels.map((i) => (
-            <text key={i} className="tr-chart__tick" x={margin.left + i * band + band / 2} y={height - margin.bottom + 16} textAnchor="middle">
-              {data[i]?.label}
-            </text>
-          ))}
+          {labels.map((i) => {
+            // The outer labels line up with their bar's outer edge, so they stay inside the plot.
+            const bar = bars[i];
+            const [x, anchor] = count > 1 && i === 0 ? ([bar?.x ?? 0, "start"] as const) : count > 1 && i === count - 1 ? ([(bar?.x ?? 0) + barWidth, "end"] as const) : ([margin.left + i * band + band / 2, "middle"] as const);
+            return (
+              <text key={i} className="tr-chart__tick" x={x} y={height - margin.bottom + 16} textAnchor={anchor}>
+                {data[i]?.label}
+              </text>
+            );
+          })}
         </>
       ),
     };
